@@ -8,7 +8,10 @@
 #include "thpy_run_screen.h"
 #include "thpy_config_screen.h"
 #include "screenhandler.h"
+#include "app/app_mgr.h"
 #include "app/gui_mgr.h"
+#include "config/appconfig.h"
+#include "app_utils/trice/trice.h"
 #include "app_middlewares/lvgl/lvgl.h"
 #include <stdio.h>
 #include <string.h>
@@ -31,6 +34,7 @@ typedef struct
     lv_obj_t *setPressLabel;
     lv_obj_t *achPressLabel;
     lv_obj_t *elapsedLabel;
+    lv_obj_t *faultLabel;
     lv_obj_t *pauseBtn;
     lv_obj_t *pauseLabel;
     lv_obj_t *stopBtn;
@@ -38,6 +42,8 @@ typedef struct
     bool isPaused;
     uint32_t elapsedSec;
     int16_t achievedPressureMmHg;
+    thpy_fault_t fault;
+    float leakPercent;
 } thpy_run_components_t;
 
 static thpy_run_components_t runUi = { 0 };
@@ -50,6 +56,22 @@ static const char *ModeName(thpy_sel_mode_t mode)
         case THPY_SEL_CYCLIC:     return "CYCLIC";
         case THPY_SEL_VARIABLE:   return "VARIABLE";
         default:                  return "THERAPY";
+    }
+}
+
+static void FormatFaultText(thpy_fault_t fault, float leakPct, char *buf, size_t len)
+{
+    switch(fault)
+    {
+        case THPY_FAULT_PIPE_LEAKING:
+            snprintf(buf, len, "FAULT: PIPE LEAK : %d%%", (int)leakPct);
+            break;
+        case THPY_FAULT_PIPE_BLOCKING:
+            snprintf(buf, len, "FAULT: PIPE BLOCK");
+            break;
+        default:
+            buf[0] = '\0';
+            break;
     }
 }
 
@@ -82,6 +104,8 @@ static void RefreshDynamicLabels(void)
     snprintf(buf, sizeof(buf), "Elapsed     : %02u:%02u", (unsigned)mins, (unsigned)secs);
     lv_label_set_text(runUi.elapsedLabel, buf);
 
+    FormatFaultText(runUi.fault, runUi.leakPercent, buf, sizeof(buf));
+    lv_label_set_text(runUi.faultLabel, buf);
     lv_label_set_text(runUi.pauseLabel, runUi.isPaused ? "RESUME" : "PAUSE");
 }
 
@@ -98,14 +122,48 @@ static void ElapsedTimerCb(lv_timer_t *timer)
 static void PauseBtnClickCb(lv_event_t *e)
 {
     (void)e;
-    runUi.isPaused = !runUi.isPaused;
-    RefreshDynamicLabels();
+    int8_t ret;
+
+    if(runUi.isPaused)
+    {
+        ret = AppMgrResumeTherapy();
+        if(ret == APP_ERR_NONE)
+        {
+            runUi.isPaused = false;
+            RefreshDynamicLabels();
+        }
+        else
+        {
+            trice32(iD(5202), "dbg: UI : AppMgrResumeTherapy failed: %d\n", ret);
+        }
+    }
+    else
+    {
+        ret = AppMgrPauseTherapy();
+        if(ret == APP_ERR_NONE)
+        {
+            runUi.isPaused = true;
+            RefreshDynamicLabels();
+        }
+        else
+        {
+            trice32(iD(5203), "dbg: UI : AppMgrPauseTherapy failed: %d\n", ret);
+        }
+    }
 }
 
 static void StopBtnClickCb(lv_event_t *e)
 {
     (void)e;
-    UISelectScreen(UI_THPY_CONFIG_SCREEN);
+    int8_t ret = AppMgrStopTherapy();
+    if(ret == APP_ERR_NONE)
+    {
+        UISelectScreen(UI_THPY_CONFIG_SCREEN);
+    }
+    else
+    {
+        trice32(iD(5204), "dbg: UI : AppMgrStopTherapy failed: %d\n", ret);
+    }
 }
 
 static void ActionBtnKeyCb(lv_event_t *e)
@@ -151,6 +209,8 @@ void ShowThpyRunScreen(void)
     runUi.isPaused             = false;
     runUi.elapsedSec           = 0U;
     runUi.achievedPressureMmHg = 0;
+    runUi.fault                = THPY_FAULT_NONE;
+    runUi.leakPercent          = 0.0f;
 
     runUi.statusLabel = lv_label_create(scr);
     lv_obj_set_style_text_font(runUi.statusLabel, &mono_24, LV_PART_MAIN);
@@ -166,15 +226,20 @@ void ShowThpyRunScreen(void)
 
     runUi.setPressLabel = lv_label_create(scr);
     lv_obj_set_style_text_font(runUi.setPressLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.setPressLabel, 16, 58);
+    lv_obj_set_pos(runUi.setPressLabel, 16, 52);
 
     runUi.achPressLabel = lv_label_create(scr);
     lv_obj_set_style_text_font(runUi.achPressLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.achPressLabel, 16, 92);
+    lv_obj_set_pos(runUi.achPressLabel, 16, 82);
 
     runUi.elapsedLabel = lv_label_create(scr);
     lv_obj_set_style_text_font(runUi.elapsedLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.elapsedLabel, 16, 126);
+    lv_obj_set_pos(runUi.elapsedLabel, 16, 112);
+
+    runUi.faultLabel = lv_label_create(scr);
+    lv_obj_set_style_text_font(runUi.faultLabel, &mono_16, LV_PART_MAIN);
+    lv_obj_set_style_text_color(runUi.faultLabel, lv_color_hex(0xD93025), LV_PART_MAIN);
+    lv_obj_set_pos(runUi.faultLabel, 16, 142);
 
     runUi.pauseBtn = lv_button_create(scr);
     lv_obj_set_size(runUi.pauseBtn, RUN_BTN_W_PX, RUN_BTN_H_PX);
@@ -228,12 +293,19 @@ void ClearThpyRunStateVar(void)
     memset(&runUi, 0, sizeof(thpy_run_components_t));
 }
 
-void ThpyRunSetAchievedPressure(int16_t pressureMmHg)
+void ThpyRunUpdateStatus(const thpy_status_t *status)
 {
+    if(status == NULL)
+    {
+        return;
+    }
+
     GuiAcquireLock();
     if(GetActiveScreenId() == UI_THPY_RUN_SCREEN)
     {
-        runUi.achievedPressureMmHg = pressureMmHg;
+        runUi.achievedPressureMmHg = (int16_t)status->vacuumPressure;
+        runUi.fault                = status->fault;
+        runUi.leakPercent          = status->leakPercent;
         RefreshDynamicLabels();
     }
     GuiReleaseLock();

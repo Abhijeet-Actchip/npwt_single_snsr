@@ -43,7 +43,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
   app/diag_svc.c
   app/gui_mgr.c
   app/ui_platform_embedded.c
-  # app/thpy_mgr.c
+  app/thpy_mgr.c
+  app/thpy_base.c
+  app/thpy_algo_cont.c
   app/press_regulator.c
   app/snsr_mgr.c
   app_drivers/lv_port_st7789.c

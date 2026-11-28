@@ -8,9 +8,9 @@
 #include "thpy_base.h"
 #include "config/appconfig.h"
 #include "thpy_algo_cont.h"
-#include "thpy_algo_dynm.h"
-#include "thpy_algo_intr.h"
-#include "utils/assert/app_assert.h"
+// #include "thpy_algo_dynm.h"
+// #include "thpy_algo_intr.h"
+#include "app_utils/assert/app_assert.h"
 
 static int8_t BaseRunCtrlLoop(struct thpy_class_t *this, plantData_t *snsrData)
 {
@@ -150,15 +150,10 @@ int8_t ThpyInit(thpy_class_t *thpyObj)
 
 	switch(thpyObj->type)
 	{
-		case COMM_THERAPY_TYPE_CONTINUOUS:
+		case THPY_TYPE_CONTINUOUS:
 			retVal = ThpyContInit(thpyObj);
 			break;
-		case COMM_THERAPY_TYPE_DYNAMIC:
-			retVal = ThpyDynmInit(thpyObj);
-			break;
-		case COMM_THERAPY_TYPE_INTERMITTENT:
-			retVal = ThpyIntrInit(thpyObj);
-			break;
+		/* CYCLIC and VARIABLE are routed through THPY_TYPE_CONTINUOUS by AppMgr. */
 		default:
 			retVal = APP_ERR_INV_ARG;
 			break;

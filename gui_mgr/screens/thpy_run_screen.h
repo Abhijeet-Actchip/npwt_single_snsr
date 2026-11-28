@@ -10,10 +10,11 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include "app/thpy_common.h"
 
 void ShowThpyRunScreen(void);
 void ClearThpyRunStateVar(void);
-void ThpyRunSetAchievedPressure(int16_t pressureMmHg);
+void ThpyRunUpdateStatus(const thpy_status_t *status);
 
 #ifdef __cplusplus
 }

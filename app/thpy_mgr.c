@@ -3,6 +3,13 @@
  *
  *  Created on: Feb 17, 2025
  *      Author: Mahesh Murty
+ *
+ * Revised: single-MCU direct-call architecture.
+ *
+ * - stateLock  (recursive mutex): protects thpyObj state.
+ * - statusLock (mutex):           protects thpyStatus thpyStatusshot.
+ * - ThpyMgrTask runs at 100 ms, calls algo RunCtrlLoop under stateLock,
+ *   then thpyStatusshots status under statusLock.
  */
 
 #include "thpy_mgr.h"
@@ -15,316 +22,275 @@
 #include "app_utils/trice/trice.h"
 #include "app_utils/assert/app_assert.h"
 #include "thpy_base.h"
+#include "snsr_mgr.h"
 
-#define PER_TIMER_INT_MS				100
+#define PER_TIMER_INT_MS    100
 
-/* NOTE: This is a private data structure, not to be exposed to the rest of the application. */
+/* ---------------------------------------------------------------------------
+ * Private state
+ * --------------------------------------------------------------------------- */
 typedef struct _thpy_mgr_state_t
 {
-	thpy_class_t thpyObj;
-	irig_class_t irigObj;
-	plantData_t snsrData;
-	SemaphoreHandle_t timerOvfSem;
-	TimerHandle_t perTimer;
-	TaskHandle_t taskHandle;
-}thpy_mgr_state_t;
+    thpy_class_t      thpyObj;
+    plantData_t       snsrData;
+    thpy_status_t     thpyStatus;   /* Snapshot updated every 100 ms */
+
+    SemaphoreHandle_t stateLock;    /* Recursive: protects thpyObj */
+    SemaphoreHandle_t statusLock;   /* Non-recursive: protects thpyStatus    */
+    SemaphoreHandle_t timerOvfSem;
+    TimerHandle_t     perTimer;
+    TaskHandle_t      taskHandle;
+} thpy_mgr_state_t;
 
 static thpy_mgr_state_t svcState;
 
-static void PerTimerOvfEvt( TimerHandle_t xTimer )
+/* ---------------------------------------------------------------------------
+ * Internal helpers
+ * --------------------------------------------------------------------------- */
+static void AcquireStateLock(void)
 {
-	xSemaphoreGive(svcState.timerOvfSem);
+    BaseType_t ok = xSemaphoreTakeRecursive(svcState.stateLock, pdMS_TO_TICKS(2000));
+    APP_ASSERT(ok == pdTRUE);
 }
 
+static void ReleaseStateLock(void)
+{
+    xSemaphoreGiveRecursive(svcState.stateLock);
+}
+
+static void AcquireStatusLock(void)
+{
+    BaseType_t ok = xSemaphoreTake(svcState.statusLock, pdMS_TO_TICKS(2000));
+    APP_ASSERT(ok == pdTRUE);
+}
+
+static void ReleaseStatusLock(void)
+{
+    xSemaphoreGive(svcState.statusLock);
+}
+
+static void PerTimerOvfEvt(TimerHandle_t xTimer)
+{
+    (void)xTimer;
+    xSemaphoreGive(svcState.timerOvfSem);
+}
+
+/* Builds and writes the thpyStatus thpyStatusshot — called with stateLock held. */
+static void UpdateStatusthpyStatusshot(void)
+{
+    thpy_status_t thpyStatus = { 0 };
+
+    thpyStatus.vacuumPressure = svcState.snsrData.vacuumPressure;
+    thpyStatus.batteryV       = svcState.snsrData.batV;
+    SnsrMgrGetBatChrgSts(&thpyStatus.batteryChrgSts);
+
+    if(IsThpyInit(&svcState.thpyObj))
+    {
+        thpyStatus.type           = svcState.thpyObj.type;
+        thpyStatus.cmd            = svcState.thpyObj.GetThpyCmd(&svcState.thpyObj);
+        thpyStatus.targetPressure = svcState.thpyObj.GetPressureSp(&svcState.thpyObj);
+        thpyStatus.fault          = svcState.thpyObj.GetFaults(&svcState.thpyObj);
+        thpyStatus.remTimeS       = svcState.thpyObj.GetRemTime(&svcState.thpyObj);
+        thpyStatus.leakPercent    = svcState.thpyObj.GetLeakPercent(&svcState.thpyObj);
+    }
+    else
+    {
+        thpyStatus.type           = THPY_TYPE_NONE;
+        thpyStatus.cmd            = THPY_CMD_STOP;
+        thpyStatus.targetPressure = 0;
+        thpyStatus.fault          = THPY_FAULT_NONE;
+        thpyStatus.remTimeS       = 0;
+        thpyStatus.leakPercent    = 0;
+    }
+
+    AcquireStatusLock();
+    svcState.thpyStatus = thpyStatus;
+    ReleaseStatusLock();
+}
+
+/* ---------------------------------------------------------------------------
+ * ThpyMgr task — 100 ms periodic
+ * --------------------------------------------------------------------------- */
 static void ThpyMgrTask(void *args)
 {
-	/* Start the therapy timer. */
-	BaseType_t status = xTimerStart(svcState.perTimer, pdMS_TO_TICKS(100));
-	APP_ASSERT(status == pdPASS);
+    (void)args;
 
-	/* Worst case time in which the timer must expire. */
-	const uint32_t semWaitTicks = pdMS_TO_TICKS(PER_TIMER_INT_MS + 10);
+    BaseType_t status = xTimerStart(svcState.perTimer, pdMS_TO_TICKS(100));
+    APP_ASSERT(status == pdPASS);
 
-	while(1)
-	{
-		/* Wait on sem for the timer to expire. */
-		BaseType_t status = xSemaphoreTake(svcState.timerOvfSem, semWaitTicks);
-		APP_ASSERT(status == pdTRUE);
+    const uint32_t semWaitTicks = pdMS_TO_TICKS(PER_TIMER_INT_MS + 10);
 
-		SnsrMgrReadPlantData(&svcState.snsrData);
-		if(IsThpyInit(&svcState.thpyObj))
-		{
-			/* Run pressure regulation control loop for different therapies. */
-			svcState.thpyObj.RunCtrlLoop(&svcState.thpyObj, &svcState.snsrData);
-		}
+    while(1)
+    {
+        status = xSemaphoreTake(svcState.timerOvfSem, semWaitTicks);
+        APP_ASSERT(status == pdTRUE);
 
-		if(IsIrigInit(&svcState.irigObj))
-		{
-			/* Run Irrigation control loop */
-			svcState.irigObj.RunCtrlLoop(&svcState.irigObj);
-		}
-	}
+        SnsrMgrReadPlantData(&svcState.snsrData);
+
+        AcquireStateLock();
+
+        if(IsThpyInit(&svcState.thpyObj))
+        {
+            svcState.thpyObj.RunCtrlLoop(&svcState.thpyObj, &svcState.snsrData);
+        }
+
+        UpdateStatusthpyStatusshot();
+
+        ReleaseStateLock();
+    }
 }
 
+/* ---------------------------------------------------------------------------
+ * Public API
+ * --------------------------------------------------------------------------- */
 int8_t ThpyMgrInit(void)
 {
-	BaseType_t status;
+    BaseType_t status;
 
-	svcState.timerOvfSem = xSemaphoreCreateBinary();
-	if(svcState.timerOvfSem == NULL)
-	{
-		return APP_ERR_NO_MEM;
-	}
+    svcState.stateLock = xSemaphoreCreateRecursiveMutex();
+    if(svcState.stateLock == NULL)
+    {
+        return APP_ERR_NO_MEM;
+    }
 
-	svcState.thpyObj.lock = xSemaphoreCreateMutex();
-	if(svcState.thpyObj.lock == NULL)
-	{
-		return APP_ERR_NO_MEM;
-	}
+    svcState.statusLock = xSemaphoreCreateMutex();
+    if(svcState.statusLock == NULL)
+    {
+        return APP_ERR_NO_MEM;
+    }
 
-	svcState.irigObj.lock = xSemaphoreCreateMutex();
-	if(svcState.irigObj.lock == NULL)
-	{
-		return APP_ERR_NO_MEM;
-	}
+    svcState.timerOvfSem = xSemaphoreCreateBinary();
+    if(svcState.timerOvfSem == NULL)
+    {
+        return APP_ERR_NO_MEM;
+    }
 
-	svcState.perTimer = xTimerCreate("THPY-TIMER",
-						pdMS_TO_TICKS(PER_TIMER_INT_MS),
-						pdTRUE, NULL, PerTimerOvfEvt);
-	if(svcState.perTimer == NULL)
-	{
-		return APP_ERR_NO_MEM;
-	}
+    svcState.thpyObj.lock = xSemaphoreCreateMutex();
+    if(svcState.thpyObj.lock == NULL)
+    {
+        return APP_ERR_NO_MEM;
+    }
 
-	/* Create the therapy manager task. */
-	status = xTaskCreate(ThpyMgrTask, "THPYMGR",
-			THERAPY_MGR_STACK_SIZE, NULL,
-			THERAPY_MGR_PRIORITY, &svcState.taskHandle);
-	if(status != pdPASS)
-	{
-		return APP_ERR_NO_MEM;
-	}
+    svcState.perTimer = xTimerCreate("THPY-TIMER",
+                                     pdMS_TO_TICKS(PER_TIMER_INT_MS),
+                                     pdTRUE, NULL, PerTimerOvfEvt);
+    if(svcState.perTimer == NULL)
+    {
+        return APP_ERR_NO_MEM;
+    }
 
-	return APP_ERR_NONE;
+    status = xTaskCreate(ThpyMgrTask, "THPYMGR",
+                         THERAPY_MGR_STACK_SIZE, NULL,
+                         THERAPY_MGR_PRIORITY, &svcState.taskHandle);
+    if(status != pdPASS)
+    {
+        return APP_ERR_NO_MEM;
+    }
+
+    return APP_ERR_NONE;
 }
 
-int8_t ThpyMgrIsCannisterPresent(COMM_CannisterStateMsg *req)
+int8_t ThpyMgrRunTherapy(const thpy_req_t *req)
 {
-	if(req == NULL)
-		return APP_ERR_INV_ARG;
+    int8_t retVal;
 
-	req->det = (svcState.snsrData.canDet) ? COMM_CANNISTER_DET_PRESENT : COMM_CANNISTER_DET_ABSENT;
+    if(req == NULL)
+    {
+        return APP_ERR_INV_ARG;
+    }
 
-	return APP_ERR_NONE;
-}
+    AcquireStateLock();
 
-int8_t ThpyMgrRunTherapy(COMM_TherapyReqMsg *req)
-{
-	int8_t retVal = APP_ERR_INV_ARG;
+    /* Stop any currently running therapy. */
+    if(IsThpyInit(&svcState.thpyObj))
+    {
+        svcState.thpyObj.DeInit(&svcState.thpyObj);
+    }
 
-	if(req == NULL)
-	{
-		return retVal;
-	}
+    /* All UI therapy modes route through THPY_TYPE_CONTINUOUS at algo level. */
+    svcState.thpyObj.type = THPY_TYPE_CONTINUOUS;
 
-	/* Stop therapy if it is already running. */
-	retVal = ThpyMgrStopTherapy();
+    svcState.thpyObj.thpyDurationS = req->hasTherapyTime ? req->therapyTimeS : -1;
 
-	if(req->has_type)
-	{
-		svcState.thpyObj.type = req->type;
-	}
-	else
-	{
-		svcState.thpyObj.type = COMM_THERAPY_TYPE_THPY_NONE;
-	}
+    retVal = ThpyInit(&svcState.thpyObj);
 
-	if(req->has_therapyTimeS)
-	{
-		svcState.thpyObj.thpyDurationS = req->therapyTimeS;
-	}
-	else
-	{
-		svcState.thpyObj.thpyDurationS = -1;
-	}
+    if(retVal == APP_ERR_NONE)
+    {
+        svcState.thpyObj.SetPressureSp(&svcState.thpyObj, req->targetPressure);
+    }
 
-	retVal = ThpyInit(&svcState.thpyObj);
+    ReleaseStateLock();
 
-	if(retVal == APP_ERR_NONE)
-	{
-		svcState.thpyObj.SetPressureSp(&svcState.thpyObj, req->targetPressure);
-	}
-
-	return retVal;
+    return retVal;
 }
 
 int8_t ThpyMgrStopTherapy(void)
 {
-	int8_t retVal;
+    int8_t retVal = APP_ERR_NONE;
 
-	if(IsThpyInit(&svcState.thpyObj))
-	{
-		retVal = svcState.thpyObj.DeInit(&svcState.thpyObj);
-	}
+    AcquireStateLock();
 
-	return retVal;
+    if(IsThpyInit(&svcState.thpyObj))
+    {
+        retVal = svcState.thpyObj.DeInit(&svcState.thpyObj);
+    }
+
+    ReleaseStateLock();
+
+    return retVal;
 }
 
 int8_t ThpyMgrPauseTherapy(void)
 {
-	int8_t retVal;
+    int8_t retVal = APP_ERR_INV_STATE;
 
-	if(IsThpyInit(&svcState.thpyObj))
-	{
-		retVal = svcState.thpyObj.PauseThpy(&svcState.thpyObj);
-	}
+    AcquireStateLock();
 
-	return retVal;
+    if(IsThpyInit(&svcState.thpyObj))
+    {
+        retVal = svcState.thpyObj.PauseThpy(&svcState.thpyObj);
+    }
+
+    ReleaseStateLock();
+
+    return retVal;
 }
 
 int8_t ThpyMgrResumeTherapy(void)
 {
-	int8_t retVal;
+    int8_t retVal = APP_ERR_INV_STATE;
 
-	if(IsThpyInit(&svcState.thpyObj))
-	{
-		retVal = svcState.thpyObj.ResumeThpy(&svcState.thpyObj);
-	}
+    AcquireStateLock();
 
-	return retVal;
+    if(IsThpyInit(&svcState.thpyObj))
+    {
+        retVal = svcState.thpyObj.ResumeThpy(&svcState.thpyObj);
+    }
+
+    ReleaseStateLock();
+
+    return retVal;
 }
 
-int8_t ThpyMgrGetTherapyStatus(COMM_TherapyStatMsg *msg)
+int8_t ThpyMgrGetTherapyStatus(thpy_status_t *out)
 {
-	if(msg == NULL)
-	{
-		return APP_ERR_INV_ARG;
-	}
+    if(out == NULL)
+    {
+        return APP_ERR_INV_ARG;
+    }
 
-	msg->refPressure = svcState.snsrData.refPressure;
-	msg->vacumCurrent = svcState.snsrData.vacuumCurrent;
-	msg->vacumPressure = svcState.snsrData.vacuumPressure;
-	msg->batteryV = svcState.snsrData.batV;
-	SnsrMgrGetBatChrgSts(&msg->batteryChrgSts);
-	msg->det = (svcState.snsrData.canDet) ? COMM_CANNISTER_DET_PRESENT : COMM_CANNISTER_DET_ABSENT;
+    AcquireStatusLock();
+    *out = svcState.thpyStatus;
+    ReleaseStatusLock();
 
-	if(IsThpyInit(&svcState.thpyObj))
-	{
-		msg->type = svcState.thpyObj.type;
-		msg->cmd = svcState.thpyObj.GetThpyCmd(&svcState.thpyObj);
-		msg->targetPressure = svcState.thpyObj.GetPressureSp(&svcState.thpyObj);
-		msg->fault = svcState.thpyObj.GetFaults(&svcState.thpyObj);
-		msg->remTimeS = svcState.thpyObj.GetRemTime(&svcState.thpyObj);
-		msg->leakPercent = svcState.thpyObj.GetLeakPercent(&svcState.thpyObj);
-	}
-	else
-	{
-		msg->type = COMM_THERAPY_TYPE_THPY_NONE;
-		msg->cmd = COMM_THERAPY_CMD_STOP;
-		msg->targetPressure = 0;
-		msg->fault = COMM_THERAPY_FAULT_NONE;
-		msg->remTimeS = 0;
-		msg->leakPercent = 0;
-	}
-
-	return APP_ERR_NONE;
-}
-
-int8_t ThpyMgrRunIrrigation(COMM_IrrigationReqMsg *req)
-{
-	int8_t retVal = APP_ERR_INV_ARG;
-
-	if(req == NULL)
-	{
-		return APP_ERR_INV_ARG;
-	}
-
-	retVal = ThpyMgrStopIrrigation();
-
-	svcState.irigObj.instillmL = req->instillmL;
-	if(svcState.irigObj.instillmL > 500)
-	{
-		svcState.irigObj.instillmL = 500;
-	}
-	else if(svcState.irigObj.instillmL < 10)
-	{
-		svcState.irigObj.instillmL = 10;
-	}
-
-	/* TODO: Check if cannister is present or not */
-	retVal = IrigMgrInit(&svcState.irigObj);
-
-	return retVal;
-}
-
-int8_t ThpyMgrStopIrrigation(void)
-{
-	int8_t retVal = APP_ERR_NONE;
-
-	if(IsIrigInit(&svcState.irigObj))
-	{
-		retVal = svcState.irigObj.DeInit(&svcState.irigObj);
-	}
-
-	return retVal;
-}
-
-int8_t ThpyMgrPauseIrrigation(void)
-{
-	int8_t retVal;
-
-	if(IsIrigInit(&svcState.irigObj))
-	{
-		retVal = svcState.irigObj.PauseIrig(&svcState.irigObj);
-	}
-
-	return retVal;
-}
-
-int8_t ThpyMgrResumeIrrigation(void)
-{
-	int8_t retVal;
-
-	if(IsIrigInit(&svcState.irigObj))
-	{
-		retVal = svcState.irigObj.ResumeIrig(&svcState.irigObj);
-	}
-
-	return retVal;
-}
-
-int8_t ThpyMgrGetIrrigationStatus(COMM_IrrigationStatMsg *msg)
-{
-	if(msg == NULL)
-	{
-		return APP_ERR_INV_ARG;
-	}
-
-	msg->det = (svcState.snsrData.canDet) ? COMM_CANNISTER_DET_PRESENT : COMM_CANNISTER_DET_ABSENT;
-
-	if(IsIrigInit(&svcState.irigObj))
-	{
-		msg->cmd = svcState.irigObj.GetIrigCmd(&svcState.irigObj);
-		msg->dispensedmL = svcState.irigObj.GetDispensedmL(&svcState.irigObj);
-		msg->fault = svcState.irigObj.GetFaults(&svcState.irigObj);
-		msg->instillmL = svcState.irigObj.instillmL;
-	}
-	else
-	{
-		msg->cmd = COMM_THERAPY_CMD_STOP;
-		msg->dispensedmL = 0;
-		msg->fault = COMM_THERAPY_FAULT_NONE;
-		msg->instillmL = 0;
-	}
-
-	return APP_ERR_NONE;
+    return APP_ERR_NONE;
 }
 
 void ThpyMgrPrintDiags(void)
 {
-	if(svcState.taskHandle != NULL)
-	{
-		uint32_t space = uxTaskGetStackHighWaterMark(svcState.taskHandle) * sizeof(StackType_t);
-		trice32(iD(5102), "dbg: diag: THPYMGR stack rem = %d \n", space);
-	}
+    if(svcState.taskHandle != NULL)
+    {
+        uint32_t space = uxTaskGetStackHighWaterMark(svcState.taskHandle) * sizeof(StackType_t);
+        trice32(iD(5102), "dbg: diag: THPYMGR stack rem = %d \n", space);
+    }
 }
