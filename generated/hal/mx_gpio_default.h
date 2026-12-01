@@ -52,6 +52,9 @@ extern "C" {
 /* Primary aliases for GPIO PA9 pin */
 #define VALVE_CTRL_EN_PORT                              HAL_GPIOA
 #define VALVE_CTRL_EN_PIN                               HAL_GPIO_PIN_9
+#define VALVE_CTRL_EN_INIT_STATE                        HAL_GPIO_PIN_RESET
+#define VALVE_CTRL_EN_ACTIVE_STATE                      HAL_GPIO_PIN_SET
+#define VALVE_CTRL_EN_INACTIVE_STATE                    HAL_GPIO_PIN_RESET
 
 /* Primary aliases for GPIO PA10 pin */
 #define VACCUM_CTRL_EN_PORT                             HAL_GPIOA
@@ -137,65 +140,10 @@ system_status_t mx_gpio_default_deinit(void);
   */
 hal_exti_handle_t *mx_gpio_default_exti8_gethandle(void);
 
-/**
-  * @brief  Get the EXTI9 object.
-  * @retval Pointer on the EXTI9 Handle
-  */
-hal_exti_handle_t *mx_gpio_default_exti9_gethandle(void);
-
-/**
-  * @brief  Get the EXTI4 object.
-  * @retval Pointer on the EXTI4 Handle
-  */
-hal_exti_handle_t *mx_gpio_default_exti4_gethandle(void);
-
-/**
-  * @brief  Get the EXTI5 object.
-  * @retval Pointer on the EXTI5 Handle
-  */
-hal_exti_handle_t *mx_gpio_default_exti5_gethandle(void);
-
-/**
-  * @brief  Get the EXTI7 object.
-  * @retval Pointer on the EXTI7 Handle
-  */
-hal_exti_handle_t *mx_gpio_default_exti7_gethandle(void);
-
-/**
-  * @brief  Get the EXTI15 object.
-  * @retval Pointer on the EXTI15 Handle
-  */
-hal_exti_handle_t *mx_gpio_default_exti15_gethandle(void);
-
 /******************************************************************************/
 /*                            EXTI Line8 interrupt                            */
 /******************************************************************************/
 void EXTI8_IRQHandler(void);
-
-/******************************************************************************/
-/*                            EXTI Line9 interrupt                            */
-/******************************************************************************/
-void EXTI9_IRQHandler(void);
-
-/******************************************************************************/
-/*                            EXTI Line4 interrupt                            */
-/******************************************************************************/
-void EXTI4_IRQHandler(void);
-
-/******************************************************************************/
-/*                            EXTI Line5 interrupt                            */
-/******************************************************************************/
-void EXTI5_IRQHandler(void);
-
-/******************************************************************************/
-/*                            EXTI Line7 interrupt                            */
-/******************************************************************************/
-void EXTI7_IRQHandler(void);
-
-/******************************************************************************/
-/*                           EXTI Line15 interrupt                            */
-/******************************************************************************/
-void EXTI15_IRQHandler(void);
 
 #ifdef __cplusplus
 }

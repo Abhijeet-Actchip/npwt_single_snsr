@@ -49,9 +49,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
   app/press_regulator.c
   app/snsr_mgr.c
   app_drivers/lv_port_st7789.c
+  app_drivers/uart_helper.c
   bsp/board_v1_0.c
   app_hal/app_hal_delay.c
   app_hal/app_hal_spi.c
+  app_hal/app_hal_uart.c
   app_hal/app_hal_wdt.c
   manualtests/testsuite.c
   app_utils/assert/app_assert.c

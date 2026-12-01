@@ -5,7 +5,7 @@
 	},
 	"1183": {
 		"File": "app_mgr.c",
-		"Line": 188
+		"Line": 158
 	},
 	"1246": {
 		"File": "testsuite.c",
@@ -49,7 +49,7 @@
 	},
 	"2337": {
 		"File": "app_mgr.c",
-		"Line": 131
+		"Line": 109
 	},
 	"2398": {
 		"File": "gui_mgr.c",
@@ -57,7 +57,7 @@
 	},
 	"2570": {
 		"File": "app_mgr.c",
-		"Line": 381
+		"Line": 469
 	},
 	"2916": {
 		"File": "testsuite.c",
@@ -109,7 +109,7 @@
 	},
 	"3714": {
 		"File": "app_mgr.c",
-		"Line": 151
+		"Line": 125
 	},
 	"3835": {
 		"File": "testsuite.c",
@@ -121,7 +121,7 @@
 	},
 	"3951": {
 		"File": "app_mgr.c",
-		"Line": 348
+		"Line": 347
 	},
 	"4000": {
 		"File": "testsuite.c",
@@ -161,7 +161,7 @@
 	},
 	"4944": {
 		"File": "app_mgr.c",
-		"Line": 58
+		"Line": 86
 	},
 	"5017": {
 		"File": "testsuite.c",
@@ -173,7 +173,7 @@
 	},
 	"5102": {
 		"File": "thpy_mgr.c",
-		"Line": 328
+		"Line": 294
 	},
 	"5104": {
 		"File": "testsuite.c",
@@ -183,9 +183,25 @@
 		"File": "testsuite.c",
 		"Line": 99
 	},
+	"5201": {
+		"File": "thpy_config_screen.c",
+		"Line": 220
+	},
+	"5202": {
+		"File": "thpy_run_screen.c",
+		"Line": 137
+	},
+	"5203": {
+		"File": "thpy_run_screen.c",
+		"Line": 150
+	},
+	"5204": {
+		"File": "thpy_run_screen.c",
+		"Line": 165
+	},
 	"5326": {
 		"File": "app_mgr.c",
-		"Line": 68
+		"Line": 93
 	},
 	"5694": {
 		"File": "testsuite.c",
@@ -209,7 +225,7 @@
 	},
 	"6275": {
 		"File": "app_mgr.c",
-		"Line": 142
+		"Line": 118
 	},
 	"6309": {
 		"File": "testsuite.c",
@@ -261,7 +277,7 @@
 	},
 	"7697": {
 		"File": "app_mgr.c",
-		"Line": 200
+		"Line": 168
 	},
 	"7868": {
 		"File": "app_assert.h",

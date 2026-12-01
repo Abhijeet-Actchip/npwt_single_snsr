@@ -183,6 +183,22 @@
 		"Type": "trice0",
 		"Strg": "err: Failed to read Battery Voltage\\n"
 	},
+	"5201": {
+		"Type": "trice32",
+		"Strg": "dbg: UI : AppMgrStartTherapy failed: %d\\n"
+	},
+	"5202": {
+		"Type": "trice32",
+		"Strg": "dbg: UI : AppMgrResumeTherapy failed: %d\\n"
+	},
+	"5203": {
+		"Type": "trice32",
+		"Strg": "dbg: UI : AppMgrPauseTherapy failed: %d\\n"
+	},
+	"5204": {
+		"Type": "trice32",
+		"Strg": "dbg: UI : AppMgrStopTherapy failed: %d\\n"
+	},
 	"5326": {
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Board Power OFF\\n"
