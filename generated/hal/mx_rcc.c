@@ -89,21 +89,17 @@ void mx_rcc_deinit(void)
   */
 system_status_t mx_rcc_peripherals_clock_config(void)
 {
-  /* Peripherals using PCLK2 (144 MHz):
-    SPI1
-  */
-
   /* Peripherals using PCLK3 (144 MHz):
     LPUART1
   */
 
-  /* Peripherals using PSIS (144 MHz):
+  /* Peripherals using PSIS (160 MHz):
     ADC1
   */
   hal_rcc_psi_config_t config_psi;
   config_psi.psi_source = HAL_RCC_PSI_SRC_HSI_8MHz;
   config_psi.psi_ref = HAL_RCC_PSI_REF_8MHZ;
-  config_psi.psi_out = HAL_RCC_PSI_OUT_144MHZ;
+  config_psi.psi_out = HAL_RCC_PSI_OUT_160MHZ;
   if (HAL_RCC_PSI_SetConfig(&config_psi) != HAL_OK)
   {
     return SYSTEM_CLOCK_ERROR;
@@ -114,10 +110,18 @@ system_status_t mx_rcc_peripherals_clock_config(void)
     return SYSTEM_CLOCK_ERROR;
   }
 
-  /* Peripherals using ADC_DAC_DIV (36 MHz):
+  /* Peripherals using PSIK (80 MHz):
+    SPI1
+  */
+  if (HAL_RCC_PSIK_Enable(HAL_RCC_PSIK_DIV2) != HAL_OK)
+  {
+    return SYSTEM_CLOCK_ERROR;
+  }
+
+  /* Peripherals using ADC_DAC_DIV (20 MHz):
     ADC1
   */
-  if (HAL_RCC_ADCDAC_SetKernelClkPrescaler(HAL_RCC_ADCDAC_PRESCALER4) != HAL_OK)
+  if (HAL_RCC_ADCDAC_SetKernelClkPrescaler(HAL_RCC_ADCDAC_PRESCALER8) != HAL_OK)
   {
     return SYSTEM_CLOCK_ERROR;
   }

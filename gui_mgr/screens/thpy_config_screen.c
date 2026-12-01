@@ -12,6 +12,9 @@
 
 #include "thpy_config_screen.h"
 #include "screenhandler.h"
+#include "app/app_mgr.h"
+#include "config/appconfig.h"
+#include "app_utils/trice/trice.h"
 #include "app_middlewares/lvgl/lvgl.h"
 #include <stdio.h>
 #include <string.h>
@@ -207,7 +210,15 @@ static void ItemClickCb(lv_event_t *e)
 
     if(id == CFG_ITEM_START)
     {
-        UISelectScreen(UI_THPY_RUN_SCREEN);
+        int8_t ret = AppMgrStartTherapy(&thpyConfig);
+        if(ret == APP_ERR_NONE)
+        {
+            UISelectScreen(UI_THPY_RUN_SCREEN);
+        }
+        else
+        {
+            trice32(iD(5201), "dbg: UI : AppMgrStartTherapy failed: %d\n", ret);
+        }
     }
     else if(id == CFG_ITEM_BACK)
     {

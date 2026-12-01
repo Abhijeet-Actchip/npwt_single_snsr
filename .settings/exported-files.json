@@ -1,7 +1,7 @@
 {
   "disclaimer": "Do not modify this file as it is used by STM32CubeMX2 to determine what and how to update your project with new configuration",
   "version": "1.0.0",
-  "timestamp": "2026-11-25T12:43:26.383Z",
+  "timestamp": "2026-12-01T08:27:37.578Z",
   "files": [
     {
       "fileGroup": "project_file",
@@ -191,7 +191,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "87f9e0059a7fbaea4b0f21051c895baf2948b2b5763a371b19d5ac7f6e80d209"
+        "digest": "7a06f6c61db04921b7ab9f2c535a1fb754ac569dfd1a77d06ce31d1ac3c728d0"
       },
       "file": "generated/hal/mx_adc1.c"
     },
@@ -199,7 +199,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "77c8b1e71ccf1d35231d1a776c88a0988e7a91643adbe3443c978e392eeb50b8"
+        "digest": "f1193d890b593d657bc4ecbe00c8ca6c93e3799bd49bf28c73ea800f9dd0603d"
       },
       "file": "generated/hal/mx_adc1.h"
     },
@@ -207,7 +207,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "e24766094e4c4c2386e0cc67cd9c23ca897ee6f576fabae43dd21bb6b6da9c42"
+        "digest": "a3cfd450edb5feec7a40d471b86505681c21b813e4eb5a37f18b92200726601f"
       },
       "file": "generated/hal/mx_cortex_debug.c"
     },
@@ -215,7 +215,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "aac9e566c72b118895b1b1d753fbdbe4a49b927807ca07b30c24952c2ade1ba1"
+        "digest": "309e474fe8291c28c45c62921f71f6024379ff88821f7cbc4f572df053aa3366"
       },
       "file": "generated/hal/mx_cortex_debug.h"
     },
@@ -295,7 +295,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "644fff05908dbe3b56848d45c4980b2434a6f13d6d66f72d76b9543917d56f14"
+        "digest": "f9bc52f8bd6b9e43c9c48f761ffa209c830806202c33c684da5ed6ab10641350"
       },
       "file": "generated/hal/mx_gpio_default.c"
     },
@@ -303,7 +303,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "3a969f78cd3a482a2b3369fe30d5908d57d42e4a7552bf276ea878b9333fb503"
+        "digest": "7d79f473f900fa9801104703357feeac01a98731a3e606aead8a72034c9aa24b"
       },
       "file": "generated/hal/mx_gpio_default.h"
     },
@@ -311,7 +311,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "2f7348e81dff8c9dc213196746e7fb5949d93c410f49f4686a931ec507cb0cc4"
+        "digest": "04d7693645d1f49f40edd692913db9f1dc8e6fd07ff9936fc9a9260a6bbed60c"
       },
       "file": "generated/hal/mx_hal_def.h"
     },
@@ -351,7 +351,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "b82ecad96a353b3d89313c12920acf6b0f8586fc3e0af6ca3d6b5d497b4739c0"
+        "digest": "05ef86bce369afd848a50cba2ee11c95267900e2a0227548ac0ef80568c4f93b"
       },
       "file": "generated/hal/mx_lpuart1.c"
     },
@@ -359,7 +359,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "c66c4efd6cb493430dfbff1b47245c0ac2e2d5e4cde2132588bb3d797a5b6f95"
+        "digest": "d2c25011567042aa4a74280dc3fcf9b1400c1f7e0978000bc33a9ba929b4577f"
       },
       "file": "generated/hal/mx_lpuart1.h"
     },
@@ -367,7 +367,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "3f2a0af2c88504e99d90b84bd3fb6f83c650dbd04c9d628b7c744978e4e3aa41"
+        "digest": "83679ac5bab082dd7c9f3e8a43128a3538158704a1a00168358caa05f658c174"
       },
       "file": "generated/hal/mx_rcc.c"
     },
@@ -383,7 +383,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "c45cb35fcb5415f7caa2f77f55ddc287dca934429a5fbec4eeb5faac359b5b1b"
+        "digest": "13a750dba40c82eab8f1471b8a5cf0b21a53c9fb8418ef8c879b0cf3272019c8"
       },
       "file": "generated/hal/mx_spi1.c"
     },
@@ -391,7 +391,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "8e8a9a6e5a9b68d02538e1e59d3c6fcb16f53fa08d6b1742b73a8b286300c859"
+        "digest": "f6828b547f6b4aafca5b672f99d8c793f136707fa966bf5613c7629e2461c802"
       },
       "file": "generated/hal/mx_spi1.h"
     },

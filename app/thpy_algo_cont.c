@@ -11,7 +11,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "press_regulator.h"
-#include "utils/assert/app_assert.h"
+#include "app_utils/assert/app_assert.h"
 
 /* Pressure Range */
 #define THPY_PRESSURE_MAX					-300.0f
@@ -64,23 +64,28 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 	if((currTicks - ptrState->faultDetTicks) >= pdMS_TO_TICKS(1000))
 	{
 		ptrState->faultDetTicks = currTicks;
-		ptrState->leakPercent = ((ptrState->pSetPt - snsrData->refPressure)/ptrState->pSetPt) * 100;
-		if((snsrData->refPressure - snsrData->vacuumPressure) > PRESSURE_BLOCK_DET_THRESH)
-		{
-			ptrState->leakCtr = 0;
-			if(ptrState->blockCtr < PRESSURE_BLOCK_DET_TIME_S)
-			{
-				ptrState->blockCtr++;
-			}
-			else
-			{
-				ptrState->fault = COMM_THERAPY_FAULT_PIPE_BLOCKED;
-				ptrState->cmd = COMM_THERAPY_CMD_STOP;
-				ptrState->isThpyPaused = 1;
-				/* Request TherapyStop from comm */
-			}
-		}
-		else if(ptrState->leakPercent > PRESSURE_LEAK_DET_THRESH)
+		ptrState->leakPercent = ((ptrState->pSetPt - snsrData->vacuumPressure) / ptrState->pSetPt) * 100;
+
+		/* NOTE: Pipe block detection is disabled in this single-sensor application;
+		 * kept commented for future use.
+		 *
+		 * if((snsrData->refPressure - snsrData->vacuumPressure) > PRESSURE_BLOCK_DET_THRESH)
+		 * {
+		 *     ptrState->leakCtr = 0;
+		 *     if(ptrState->blockCtr < PRESSURE_BLOCK_DET_TIME_S)
+		 *     {
+		 *         ptrState->blockCtr++;
+		 *     }
+		 *     else
+		 *     {
+		 *         ptrState->fault = THPY_FAULT_PIPE_BLOCKING;
+		 *         ptrState->cmd = THPY_CMD_STOP;
+		 *         ptrState->isThpyPaused = 1;
+		 *     }
+		 * }
+		 * else
+		 */
+		if(ptrState->leakPercent > PRESSURE_LEAK_DET_THRESH)
 		{
 			ptrState->blockCtr = 0;
 			if(ptrState->leakCtr < PRESSURE_LEAK_DET_TIME_S)
@@ -89,7 +94,7 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 			}
 			else
 			{
-				ptrState->fault = COMM_THERAPY_FAULT_PIPE_LEAKED;
+				ptrState->fault = THPY_FAULT_PIPE_LEAKING;
 				/* Send leakPercent */
 			}
 		}
@@ -97,7 +102,7 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 		{
 			ptrState->blockCtr = 0;
 			ptrState->leakCtr = 0;
-			ptrState->fault = COMM_THERAPY_FAULT_NONE;
+			ptrState->fault = THPY_FAULT_NONE;
 		}
 	}
 }

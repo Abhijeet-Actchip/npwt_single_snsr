@@ -43,7 +43,6 @@ int main(void)
     /*
       * You can start your application code here
       */
-
     while (1) {}
   }
 } /* end main */

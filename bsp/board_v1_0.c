@@ -11,7 +11,10 @@
 #if(SELECT_BOARD == BOARD_ID_V1_0)
 
 #include <stdio.h>
+#include <string.h>
 #include "app_hal/app_hal_spi.h"
+#include "app_hal/app_hal_uart.h"
+#include "app_drivers/uart_helper.h"
 #include "app_hal/app_hal_wdt.h"
 #include "../app_utils/trice/trice.h"
 
@@ -30,7 +33,31 @@
 #define VOLTAGE_MUL_BATTERY						(1.0f / VOLTAGE_DIV_BATTERY)
 
 
-static spi_config_t spi1Config;
+#define TRICE_UART_TX_BUF_SIZE_BYTES			(TRICE_DEFERRED_BUFFER_SIZE / 2U)
+
+static uart_config_t triceUartCfg = {0};
+
+static spi_config_t spi1Config = {0};
+
+static uint8_t triceUartTxBuf[TRICE_UART_TX_BUF_SIZE_BYTES];
+
+/* Non-blocking auxiliary sink callback: copies encoded Trice packet and starts HAL DMA TX. */
+static void TriceAuxUartWrite(const uint8_t *enc, size_t encLen)
+{
+	if ((enc == NULL) || (encLen == 0U) || (encLen > TRICE_UART_TX_BUF_SIZE_BYTES))
+	{
+		return;
+	}
+
+	if (APPHAL_UART_Get_WriteStatus(BOARD_TRICE_UART_PID) != APP_ERR_NONE)
+	{
+		return;
+	}
+
+	memcpy(triceUartTxBuf, enc, encLen);
+	(void)APPHAL_UART_Write(BOARD_TRICE_UART_PID, triceUartTxBuf, (uint16_t)encLen);
+}
+
 
 int8_t Board_InitPeripherals(void)
 {
@@ -50,13 +77,27 @@ int8_t Board_InitPeripherals(void)
 		return retVal;
 	}
 
+	/* TRICE UART Init */
+	triceUartCfg.huart = mx_lpuart1_uart_gethandle();
+	triceUartCfg.rxDmaHandle = triceUartCfg.huart->hdma_rx;
+	retVal = UartHelperInit(BOARD_TRICE_UART_PID, &triceUartCfg);
+	if(retVal != APP_ERR_NONE)
+	{
+		return retVal;
+	}
+	UserNonBlockingDeferredWrite8AuxiliaryFn = TriceAuxUartWrite;
+
+	/* DISPLAY SPI Init */
 	spi1Config.hspi = mx_spi1_gethandle();
+	spi1Config.rxDmaHandle = spi1Config.hspi->hdma_rx;
+	spi1Config.txDmaHandle = spi1Config.hspi->hdma_tx;
 	retVal = APPHAL_SPI_Init(BOARD_SPI1_PID, &spi1Config);
 	if(retVal != APP_ERR_NONE)
 	{
 		return retVal;
 	}
 
+	/* Watchdog Init */
 	#if (APP_WDT_EN == 1)
 		retVal = APP_ERR_INV_STATE;
 		if(mx_iwdg_init() != NULL)
@@ -336,13 +377,13 @@ static int8_t ReadADCChannel(hal_adc_channel_t channel, int32_t *ptrAdcVal)
 	return APP_ERR_NONE;
 }
 
-int8_t Board_CtrlBuzzerPWM(uint8_t pwm)
+int8_t Board_CtrlBuzzerPWM(uint8_t en)
 {
 	/* TIM5_CH3 */
 	return SetPWMChannel(mx_tim5_gethandle(),
 	                     HAL_TIM_CHANNEL_3,
 	                     HAL_TIM_OC_COMPARE_UNIT_3,
-	                     pwm);
+	                     (en ? 50 : 0));
 }
 
 int8_t Board_CtrlVacuumMot(uint8_t speedPer)

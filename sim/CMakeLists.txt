@@ -62,8 +62,9 @@ add_executable(npwt_sim
     # Simulator BSP — keypad → SDL keyboard
     bsp/board_sim.c
 
-    # Mock sensor data feed
+    # Mock sensor data feed & simulator therapy backend
     mock/mock_data.c
+    thpy_mgr_sim.c
 
     # SDL2 mouse cursor image (copied from ref_ui_sim)
     mouse_cursor_icon.c

@@ -275,39 +275,9 @@ extern "C" {
     ************************************************************* */
 
   /* *************************************************************
-    gpio_default / EXTI9: No EXTI software label has been defined for this peripheral instance
-      in the STM32CubeMX2 configuration panel.
-      As a result, no aliases are generated for mx_gpio_default_exti9_gethandle
-    ************************************************************* */
-
-  /* *************************************************************
-    gpio_default / EXTI4: No EXTI software label has been defined for this peripheral instance
-      in the STM32CubeMX2 configuration panel.
-      As a result, no aliases are generated for mx_gpio_default_exti4_gethandle
-    ************************************************************* */
-
-  /* *************************************************************
-    gpio_default / EXTI7: No EXTI software label has been defined for this peripheral instance
-      in the STM32CubeMX2 configuration panel.
-      As a result, no aliases are generated for mx_gpio_default_exti7_gethandle
-    ************************************************************* */
-
-  /* *************************************************************
-    gpio_default / EXTI5: No EXTI software label has been defined for this peripheral instance
-      in the STM32CubeMX2 configuration panel.
-      As a result, no aliases are generated for mx_gpio_default_exti5_gethandle
-    ************************************************************* */
-
-  /* *************************************************************
     gpio_default / EXTI8: No EXTI software label has been defined for this peripheral instance
       in the STM32CubeMX2 configuration panel.
       As a result, no aliases are generated for mx_gpio_default_exti8_gethandle
-    ************************************************************* */
-
-  /* *************************************************************
-    gpio_default / EXTI15: No EXTI software label has been defined for this peripheral instance
-      in the STM32CubeMX2 configuration panel.
-      As a result, no aliases are generated for mx_gpio_default_exti15_gethandle
     ************************************************************* */
 
   /* *************************************************************

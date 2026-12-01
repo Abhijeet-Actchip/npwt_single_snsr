@@ -20,6 +20,12 @@ extern "C" {
 
 #if (SELECT_BOARD == BOARD_ID_V1_0)
 
+/*! \brief Maximum number of UART ports supported by the helper driver. */
+#define APP_MAX_UARTS					1
+
+/* UART port identifiers. */
+#define BOARD_TRICE_UART_PID			0
+
 /* SPI port identifier. */
 #define BOARD_SPI1_PID					0
 

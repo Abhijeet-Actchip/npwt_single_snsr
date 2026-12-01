@@ -38,28 +38,28 @@ system_status_t mx_cortex_debug_init(void)
   hal_gpio_config_t  gpio_config;
 
   /**
-    [GPIO Pin] ------> [Signal Name]
+    [GPIO Pin] ------> [Signal Name] ------> [Labels]
 
-       PA13    ------>   DEBUG_SWDIO
-    **/
-  gpio_config.mode        = HAL_GPIO_MODE_ALTERNATE;
-  gpio_config.output_type = HAL_GPIO_OUTPUT_PUSHPULL;
-  gpio_config.pull        = HAL_GPIO_PULL_UP;
-  gpio_config.speed       = HAL_GPIO_SPEED_FREQ_VERY_HIGH;
-  gpio_config.alternate   = HAL_GPIO_AF_0;
-  HAL_GPIO_Init(HAL_GPIOA, HAL_GPIO_PIN_13, &gpio_config);
-
-  /**
-    [GPIO Pin] ------> [Signal Name]
-
-       PA14    ------>   DEBUG_SWCLK
+       PA14    ------>   DEBUG_SWCLK   ------>  DBG_SWCLK
     **/
   gpio_config.mode        = HAL_GPIO_MODE_ALTERNATE;
   gpio_config.output_type = HAL_GPIO_OUTPUT_PUSHPULL;
   gpio_config.pull        = HAL_GPIO_PULL_DOWN;
   gpio_config.speed       = HAL_GPIO_SPEED_FREQ_LOW;
   gpio_config.alternate   = HAL_GPIO_AF_0;
-  HAL_GPIO_Init(HAL_GPIOA, HAL_GPIO_PIN_14, &gpio_config);
+  HAL_GPIO_Init(DBG_SWCLK_PORT, DBG_SWCLK_PIN, &gpio_config);
+
+  /**
+    [GPIO Pin] ------> [Signal Name] ------> [Labels]
+
+       PA13    ------>   DEBUG_SWDIO   ------>  DBG_SWDIO
+    **/
+  gpio_config.mode        = HAL_GPIO_MODE_ALTERNATE;
+  gpio_config.output_type = HAL_GPIO_OUTPUT_PUSHPULL;
+  gpio_config.pull        = HAL_GPIO_PULL_UP;
+  gpio_config.speed       = HAL_GPIO_SPEED_FREQ_VERY_HIGH;
+  gpio_config.alternate   = HAL_GPIO_AF_0;
+  HAL_GPIO_Init(DBG_SWDIO_PORT, DBG_SWDIO_PIN, &gpio_config);
 
   return SYSTEM_OK;
 }
@@ -67,5 +67,5 @@ system_status_t mx_cortex_debug_init(void)
 void mx_cortex_debug_deinit(void)
 {
   /* De-initialize all GPIOA pins associated with CM33 */
-  HAL_GPIO_DeInit(HAL_GPIOA, HAL_GPIO_PIN_13 | HAL_GPIO_PIN_14);
+  HAL_GPIO_DeInit(HAL_GPIOA, DBG_SWDIO_PIN | DBG_SWCLK_PIN);
 }
