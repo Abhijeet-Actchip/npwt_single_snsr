@@ -27,6 +27,7 @@ int8_t Board_EnableDisplayPwr(bool en);
 int8_t Board_EnableDisplayCS(bool en);
 int8_t Board_CtrlDisplayReset(bool en);
 int8_t Board_CtrlDisplayRS(bool en);
+int8_t Board_CtrlBuzzerPWM(uint8_t en);
 
 int8_t Board_CtrlDisplayBacklight(bool en);
 int8_t Board_CtrlVacuumMot(uint8_t speedPer);

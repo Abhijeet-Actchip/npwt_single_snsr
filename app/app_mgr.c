@@ -302,6 +302,18 @@ static void HandleOnOffPhases(const thpy_status_t *status)
     }
 }
 
+/* Poll switches and buzzer */
+static void PollSwitches(void)
+{
+	uint8_t swPressed = 0;
+
+	swPressed = (Board_ReadSwDOWN() || Board_ReadSwUP() ||
+				Board_ReadSwLEFT() || Board_ReadSwRIGHT() ||
+				Board_ReadSwENTER());
+
+	Board_CtrlBuzzerPWM(!swPressed);
+}
+
 /* ---------------------------------------------------------------------------
  * AppMgr task
  * --------------------------------------------------------------------------- */
@@ -360,6 +372,9 @@ static void AppMgrTask(void *args)
             HandleOnOffPhases(&status);
             ThpyRunUpdateStatus(&status);
         }
+
+        /* Monitor switch press and turn ON buzzer */
+        PollSwitches();
 
         APPHAL_Delay(100);
     }

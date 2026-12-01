@@ -377,13 +377,13 @@ static int8_t ReadADCChannel(hal_adc_channel_t channel, int32_t *ptrAdcVal)
 	return APP_ERR_NONE;
 }
 
-int8_t Board_CtrlBuzzerPWM(uint8_t pwm)
+int8_t Board_CtrlBuzzerPWM(uint8_t en)
 {
 	/* TIM5_CH3 */
 	return SetPWMChannel(mx_tim5_gethandle(),
 	                     HAL_TIM_CHANNEL_3,
 	                     HAL_TIM_OC_COMPARE_UNIT_3,
-	                     pwm);
+	                     (en ? 50 : 0));
 }
 
 int8_t Board_CtrlVacuumMot(uint8_t speedPer)
