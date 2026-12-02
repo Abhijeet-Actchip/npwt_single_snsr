@@ -13,17 +13,8 @@
 typedef struct _plantData_t
 {
 	float batV;
-	float refPressure;
 	float vacuumPressure;
-	float vacuumCurrent;
-	float irigCurrent;
-	float valveCurrent;
 	float vaccumMotFb;
-	uint8_t canDet;
-
-	/* Temporary variable */
-	uint8_t tempCanDet;
-	uint8_t tempCanDetCtr;
 } plantData_t;
 
 /* \brief: Starts ADC conversion stores the converted result into arg.

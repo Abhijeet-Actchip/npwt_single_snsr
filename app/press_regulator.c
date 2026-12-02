@@ -21,7 +21,7 @@ static bool regEn = false;
 static bool holdPress = false;
 /* Kept here for debugging. */
 float setPoint = 0;
-float err = 0, refPress = 0, vacPres = 0;
+float err = 0, vacPres = 0;
 
 int8_t PressRegEnable(bool en)
 {
@@ -61,13 +61,12 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 	if(regEn)
 	{
 		/* Calculate error. */
-		err = setPressure - snsrData->refPressure;
-
-		refPress = snsrData->refPressure;
+		err = setPressure - snsrData->vacuumPressure;
+		/* Update dbg global variable */
 		vacPres = snsrData->vacuumPressure;
 
-		trice32(iD(7678), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg, Ref Pressure = %0.2f mmHg, Error = %0.2f\n",
-				aFloat(setPressure), aFloat(snsrData->refPressure), aFloat(err));
+		trice32(iD(7678), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\n\t Vac Pressure = %0.2f mmHg\n\t Error = %0.2f\n",
+				aFloat(setPressure), aFloat(snsrData->vacuumPressure), aFloat(err));
 
 		if(!holdPress)
 		{
@@ -82,8 +81,6 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 			{
 				/* NOTE: Reverted reduced motor speed */
 				speed = (setPressure > -75.0) ? 75 : 100;
-//				speed = 75;
-				trice(iD(5738), "dbg: PRESSURE-REG: Neg Pressure increasing...\n");
 				Board_EnableVacuumMot(1);
 				Board_CtrlVacuumMot(speed);
 				Board_CtrlValve(0);
