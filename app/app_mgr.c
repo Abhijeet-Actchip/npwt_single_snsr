@@ -305,13 +305,14 @@ static void HandleOnOffPhases(const thpy_status_t *status)
 /* Poll switches and buzzer */
 static void PollSwitches(void)
 {
-	uint8_t swPressed = 0;
+	uint8_t noSwPressed = 0;
 
-	swPressed = (Board_ReadSwDOWN() || Board_ReadSwUP() ||
-				Board_ReadSwLEFT() || Board_ReadSwRIGHT() ||
+    /* True values means switch not pressed */
+	noSwPressed = (Board_ReadSwDOWN() && Board_ReadSwUP() &&
+				Board_ReadSwLEFT() && Board_ReadSwRIGHT() &&
 				Board_ReadSwENTER());
 
-	Board_CtrlBuzzerPWM(!swPressed);
+	Board_CtrlBuzzerPWM(!noSwPressed);
 }
 
 /* ---------------------------------------------------------------------------

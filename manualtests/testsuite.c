@@ -127,11 +127,11 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 		while(1)
 		{
-			di1 = Board_GetDIN1();
-			di2 = Board_GetDIN2();
-			di3 = Board_GetDIN3();
-			di4 = Board_GetDIN4();
-			di5 = Board_GetDIN5();
+			di1 = Board_ReadSwUP();
+			di2 = Board_ReadSwENTER();
+			di3 = Board_ReadSwRIGHT();
+			di4 = Board_ReadSwDOWN();
+			di5 = Board_ReadSwLEFT();
 
 			trice8(iD(6309), "dbg: Switch DI1 State: %d\n", di1);
 			trice8(iD(1672), "dbg: Switch DI2 State: %d\n", di2);
@@ -193,11 +193,11 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 		while(1)
 		{
-			di1 = Board_GetDIN1();
-			di2 = Board_GetDIN2();
-			di3 = Board_GetDIN3();
-			di4 = Board_GetDIN4();
-			di5 = Board_GetDIN5();
+			di1 = Board_ReadSwUP();
+			di2 = Board_ReadSwENTER();
+			di3 = Board_ReadSwRIGHT();
+			di4 = Board_ReadSwDOWN();
+			di5 = Board_ReadSwLEFT();
 			chrgSts = Board_GetBatChrgSts();
 			doneSts = Board_GetBatDoneSts();
 
