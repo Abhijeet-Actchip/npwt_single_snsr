@@ -63,7 +63,7 @@ hal_tim_handle_t *mx_tim1_init(void)
 
   hal_tim_oc_channel_config_t oc_config;
 
-  oc_config.polarity       = HAL_TIM_OC_HIGH;
+  oc_config.polarity       = HAL_TIM_OC_LOW;
   oc_config.idle_state     = HAL_TIM_OC_IDLE_STATE_RESET;
   oc_config.override_state = HAL_TIM_OC_OVERRIDE_RESET;
   oc_config.break_mode     = HAL_TIM_OC_BREAKMODE_IMMEDIATE;

@@ -38,12 +38,6 @@ int8_t Board_GetVacuumPres(float *ptrPres);
 bool Board_GetBatDoneSts(void);
 bool Board_GetBatChrgSts(void);
 
-bool Board_GetDIN1(void);
-bool Board_GetDIN2(void);
-bool Board_GetDIN3(void);
-bool Board_GetDIN4(void);
-bool Board_GetDIN5(void);
-
 bool Board_ReadSwUP(void);
 bool Board_ReadSwDOWN(void);
 bool Board_ReadSwENTER(void);

@@ -44,13 +44,13 @@ hal_iwdg_handle_t *mx_iwdg_init(void)
 
 /*
   Start the Independent Watchdog (IWDG) with the following parameters:
-  - Maximum time before watchdog reset   : 5 seconds
+  - Maximum time before watchdog reset   : 15 seconds
   - Minimum time before refresh (window) :  0 seconds
   - Early Wakeup Interrupt (EWI) time    :  0 seconds
 */
 hal_status_t mx_iwdg_start(void)
 {
-  return HAL_IWDG_Start(&hIWDG, 0UL, 5UL, 0UL);
+  return HAL_IWDG_Start(&hIWDG, 0UL, 15UL, 0UL);
 }
 
 hal_iwdg_handle_t *mx_iwdg_gethandle(void)

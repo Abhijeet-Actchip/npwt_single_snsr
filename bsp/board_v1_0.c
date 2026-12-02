@@ -214,54 +214,54 @@ bool Board_GetBatDoneSts(void)
 	return HAL_GPIO_ReadPin(DONE_STS_PORT, DONE_STS_PIN);
 }
 
-bool Board_GetDIN1(void)
+static bool GetDIN1(void)
 {
 	return HAL_GPIO_ReadPin(DI_1_PORT, DI_1_PIN);
 }
 
-bool Board_GetDIN2(void)
+static bool GetDIN2(void)
 {
 	return HAL_GPIO_ReadPin(DI_2_PORT, DI_2_PIN);
 }
 
-bool Board_GetDIN3(void)
+static bool GetDIN3(void)
 {
 	return HAL_GPIO_ReadPin(DI_3_PORT, DI_3_PIN);
 }
 
-bool Board_GetDIN4(void)
+static bool GetDIN4(void)
 {
 	return HAL_GPIO_ReadPin(DI_4_PORT, DI_4_PIN);
 }
 
-bool Board_GetDIN5(void)
+static bool GetDIN5(void)
 {
 	return HAL_GPIO_ReadPin(DI_5_PORT, DI_5_PIN);
 }
 
 bool Board_ReadSwUP(void)
 {
-	return Board_GetDIN1();
+	return GetDIN1();
 }
 
 bool Board_ReadSwDOWN(void)
 {
-	return Board_GetDIN4();
+	return GetDIN4();
 }
 
 bool Board_ReadSwENTER(void)
 {
-	return Board_GetDIN2();
+	return GetDIN2();
 }
 
 bool Board_ReadSwRIGHT(void)
 {
-	return Board_GetDIN3();
+	return GetDIN3();
 }
 
 bool Board_ReadSwLEFT(void)
 {
-	return Board_GetDIN5();
+	return GetDIN5();
 }
 
 

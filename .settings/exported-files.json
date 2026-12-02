@@ -1,7 +1,7 @@
 {
   "disclaimer": "Do not modify this file as it is used by STM32CubeMX2 to determine what and how to update your project with new configuration",
   "version": "1.0.0",
-  "timestamp": "2026-12-01T08:27:37.578Z",
+  "timestamp": "2026-12-02T07:07:39.659Z",
   "files": [
     {
       "fileGroup": "project_file",
@@ -335,7 +335,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "9b29275424902842e7925b63fd2da7484c6b79b63e3e91ff4bdf0be5a430215b"
+        "digest": "84472aa418b7993cbb14a5b19f5eb5445255d79aae19b3cb3cab7d5f0c8aeaaa"
       },
       "file": "generated/hal/mx_iwdg.c"
     },
@@ -423,7 +423,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "399d23220029a8cb31e26561943927be7b7dbeb9e098700b6b6d5088f317eb26"
+        "digest": "b752ecd6c15240fd2c529f7d74e8a6e5c277cc2c18a546c0b89a7ec6b5f2914b"
       },
       "file": "generated/hal/mx_tim1.c"
     },
@@ -455,7 +455,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "15fd5adfe2298d983d2cc79803e87ccf3728f557685b9adb94e3f83ebd12be41"
+        "digest": "7d99948e8f369931179705dbc30c9832e1c87d3351076048ed636e3dc58257fe"
       },
       "file": "generated/hal/mx_tim5.c"
     },
@@ -479,7 +479,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "8e02a7dfcb3f5ccd96a157b08020a3badff4760c3588fd00034f9872d289e5b8"
+        "digest": "2a98183c529da9c436a63c8e14940c8c7157c5340855cff055ce4bea4a1a53b8"
       },
       "file": "generated/hal/stm32c5xx_hal_conf.h"
     },
