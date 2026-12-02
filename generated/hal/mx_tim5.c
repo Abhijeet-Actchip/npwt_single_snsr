@@ -39,11 +39,11 @@ hal_tim_handle_t *mx_tim5_init(void)
 
   HAL_RCC_TIM5_EnableClock();
 
-  /* Timer configuration to reach the output frequency at 100 kHz */
+  /* Timer configuration to reach the output frequency at 2 kHz */
   hal_tim_config_t config;
   config.prescaler              = 143;
   config.counter_mode           = HAL_TIM_COUNTER_UP;
-  config.period                 = 0x9;
+  config.period                 = 0x1F3;
   config.repetition_counter     = 0;
   config.clock_sel.clock_source = HAL_TIM_CLK_INTERNAL;
   if (HAL_TIM_SetConfig(&hTIM5, &config) != HAL_OK)
@@ -79,6 +79,11 @@ hal_tim_handle_t *mx_tim5_init(void)
   oc_compare_unit_config.pulse = 0x00000000;
   if (HAL_TIM_OC_SetConfigCompareUnit(&hTIM5, HAL_TIM_OC_COMPARE_UNIT_3,
                                       &oc_compare_unit_config) != HAL_OK)
+  {
+    return NULL;
+  }
+
+  if (HAL_TIM_OC_EnableComparePreload(&hTIM5, HAL_TIM_OC_COMPARE_UNIT_3) != HAL_OK)
   {
     return NULL;
   }
