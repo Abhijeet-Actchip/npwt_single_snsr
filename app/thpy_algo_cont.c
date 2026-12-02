@@ -38,7 +38,7 @@ typedef struct _cThpyState_t
 	bool isThpyPaused;
 	int32_t remTime;
 	TickType_t timerTicks, faultDetTicks;
-	uint8_t blockCtr, leakCtr;
+	uint8_t leakCtr, blockCtr;
 }cThpyState_t;
 
 static cThpyState_t state;
@@ -358,7 +358,7 @@ int8_t ThpyContInit(thpy_class_t *thpyObj)
 	state.timerTicks = 0;
 	state.faultDetTicks = 0;
 	state.leakCtr = 0;
-	state.blockCtr = 0;
+//	state.blockCtr = 0;
 
 	thpyObj->thpyData = (void*)&state;
 	EnableThpy(thpyObj);
