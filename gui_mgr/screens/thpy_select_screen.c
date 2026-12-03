@@ -11,7 +11,6 @@
 #include <string.h>
 
 LV_FONT_DECLARE(mono_16);
-LV_FONT_DECLARE(mono_24);
 
 #define THPY_MODE_COUNT             3U
 #define THPY_BTN_W_PX               240
@@ -28,8 +27,6 @@ typedef struct
 typedef struct
 {
     lv_obj_t *screenHandle;
-    lv_obj_t *titleLabel;
-    lv_obj_t *dividerLine;
     lv_obj_t *modeBtns[THPY_MODE_COUNT];
 } thpy_select_components_t;
 
@@ -89,18 +86,7 @@ static void UICreateContent(void)
     lv_obj_t *scr = thpySelectComponents.screenHandle;
     lv_group_t *grp = lv_group_get_default();
 
-    thpySelectComponents.titleLabel = lv_label_create(scr);
-    lv_label_set_text(thpySelectComponents.titleLabel, "SELECT THERAPY");
-    lv_obj_set_style_text_font(thpySelectComponents.titleLabel, &mono_24, LV_PART_MAIN);
-    lv_obj_set_style_text_color(thpySelectComponents.titleLabel, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_pos(thpySelectComponents.titleLabel, 14, 6);
-
-    thpySelectComponents.dividerLine = lv_obj_create(scr);
-    lv_obj_set_size(thpySelectComponents.dividerLine, HORIZONTAL_RES - 28, 2);
-    lv_obj_set_pos(thpySelectComponents.dividerLine, 14, 38);
-    lv_obj_set_style_bg_color(thpySelectComponents.dividerLine, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(thpySelectComponents.dividerLine, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_border_width(thpySelectComponents.dividerLine, 0, LV_PART_MAIN);
+    UICreateHeader(scr, "SELECT THERAPY");
 
     for(uint8_t i = 0U; i < THPY_MODE_COUNT; i++)
     {

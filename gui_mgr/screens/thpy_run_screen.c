@@ -17,7 +17,6 @@
 #include <string.h>
 
 LV_FONT_DECLARE(mono_16);
-LV_FONT_DECLARE(mono_24);
 
 #define RUN_TIMER_PERIOD_MS         1000U
 #define RUN_BTN_W_PX                116
@@ -29,8 +28,6 @@ LV_FONT_DECLARE(mono_24);
 typedef struct
 {
     lv_obj_t *screenHandle;
-    lv_obj_t *statusLabel;
-    lv_obj_t *dividerLine;
     lv_obj_t *setPressLabel;
     lv_obj_t *achPressLabel;
     lv_obj_t *elapsedLabel;
@@ -79,11 +76,6 @@ static void RefreshDynamicLabels(void)
 {
     const thpy_config_t *cfg = ThpyConfigGet();
     char buf[48];
-
-    snprintf(buf, sizeof(buf), "%s : %s",
-             ModeName(cfg->mode),
-             runUi.isPaused ? "PAUSED" : "RUNNING");
-    lv_label_set_text(runUi.statusLabel, buf);
 
     if(cfg->mode == THPY_SEL_CONTINUOUS)
     {
@@ -212,17 +204,7 @@ void ShowThpyRunScreen(void)
     runUi.fault                = THPY_FAULT_NONE;
     runUi.leakPercent          = 0.0f;
 
-    runUi.statusLabel = lv_label_create(scr);
-    lv_obj_set_style_text_font(runUi.statusLabel, &mono_24, LV_PART_MAIN);
-    lv_obj_set_style_text_color(runUi.statusLabel, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_pos(runUi.statusLabel, 14, 6);
-
-    runUi.dividerLine = lv_obj_create(scr);
-    lv_obj_set_size(runUi.dividerLine, HORIZONTAL_RES - 28, 2);
-    lv_obj_set_pos(runUi.dividerLine, 14, 38);
-    lv_obj_set_style_bg_color(runUi.dividerLine, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(runUi.dividerLine, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_border_width(runUi.dividerLine, 0, LV_PART_MAIN);
+    UICreateHeader(scr, ModeName(ThpyConfigGet()->mode));
 
     runUi.setPressLabel = lv_label_create(scr);
     lv_obj_set_style_text_font(runUi.setPressLabel, &mono_16, LV_PART_MAIN);

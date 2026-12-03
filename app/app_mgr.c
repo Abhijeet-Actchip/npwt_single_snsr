@@ -50,6 +50,12 @@
 #define BATTERY_MAX_VOLTAGE             12.0
 #define GET_BATTERY_PERCENT(x)          ((x / BATTERY_MAX_VOLTAGE) * 100)
 #define BOOT_SCR_DURATION_MS            5000U
+#define APP_MGR_LOOP_PERIOD_MS          100U
+#define BAT_UI_UPDATE_TICKS             5U      /* 500 ms */
+#define LOW_BAT_BEEP_PERIOD_TICKS       20U     /* 2.0 s period */
+#define LOW_BAT_BEEP_ON_TICKS           2U      /* 200 ms ON */
+#define PIPE_LEAK_BEEP_PERIOD_TICKS     10U     /* 1.0 s period */
+#define PIPE_LEAK_BEEP_ON_TICKS         3U      /* 300 ms ON */
 
 /* ---------------------------------------------------------------------------
  * Private state
@@ -302,17 +308,57 @@ static void HandleOnOffPhases(const thpy_status_t *status)
     }
 }
 
-/* Poll switches and buzzer */
-static void PollSwitches(void)
+/* Poll switches and return true if any switch is pressed. */
+static bool PollSwitches(void)
 {
-	uint8_t noSwPressed = 0;
+    /* True values mean switch not pressed (active-low hardware). */
+    bool noSwPressed = (Board_ReadSwDOWN() && Board_ReadSwUP() &&
+                        Board_ReadSwLEFT() && Board_ReadSwRIGHT() &&
+                        Board_ReadSwENTER());
 
-    /* True values means switch not pressed */
-	noSwPressed = (Board_ReadSwDOWN() && Board_ReadSwUP() &&
-				Board_ReadSwLEFT() && Board_ReadSwRIGHT() &&
-				Board_ReadSwENTER());
+    return !noSwPressed;
+}
 
-	Board_CtrlBuzzerPWM(!noSwPressed);
+/* Periodic buzzer pattern while battery voltage is at or below threshold. */
+static bool LowBatteryVoltageWarning(float batV)
+{
+    static uint8_t tickCount = 0U;
+
+    if(batV > BATTERY_VOLTAGE_THRESH)
+    {
+        tickCount = 0U;
+        return false;
+    }
+
+    bool beepOn = (tickCount < LOW_BAT_BEEP_ON_TICKS);
+    tickCount = (uint8_t)((tickCount + 1U) % LOW_BAT_BEEP_PERIOD_TICKS);
+    return beepOn;
+}
+
+/* Periodic buzzer pattern while THPY_FAULT_PIPE_LEAKING is active. */
+static bool PipeLeakWarning(thpy_fault_t fault)
+{
+    static uint8_t tickCount = 0U;
+
+    if(fault != THPY_FAULT_PIPE_LEAKING)
+    {
+        tickCount = 0U;
+        return false;
+    }
+
+    bool beepOn = (tickCount < PIPE_LEAK_BEEP_ON_TICKS);
+    tickCount = (uint8_t)((tickCount + 1U) % PIPE_LEAK_BEEP_PERIOD_TICKS);
+    return beepOn;
+}
+
+/* Poll switch, low battery, and pipe leak events and drive buzzer PWM. */
+static void PollBuzzerEvents(float batV, thpy_fault_t activeFault)
+{
+    bool swBeep     = PollSwitches();
+    bool lowBatBeep = LowBatteryVoltageWarning(batV);
+    bool leakBeep   = PipeLeakWarning(activeFault);
+
+    Board_CtrlBuzzerPWM((swBeep || lowBatBeep || leakBeep) ? 1U : 0U);
 }
 
 /* ---------------------------------------------------------------------------
@@ -350,8 +396,14 @@ static void AppMgrTask(void *args)
     APPHAL_Delay(BOOT_SCR_DURATION_MS);
     UISelectScreen(UI_THPY_SELECT_SCREEN);
 
+
+    thpy_fault_t activeFault = THPY_FAULT_NONE;
+    uint8_t batUiTickCount = 0U;
+    float batV = (float)BATTERY_MAX_VOLTAGE;
+
     while(1)
     {
+
 #if(DISABLE_POWER_SEQUENCING != 1)
         if(enFlashRead)
         {
@@ -365,6 +417,13 @@ static void AppMgrTask(void *args)
         BatteryMonitoring(isRunningOnBat);
 #endif
 
+        SnsrMgrGetBatV(&batV);
+        if(batUiTickCount == 0U)
+        {
+            UIUpdateBattery(batV);
+        }
+        batUiTickCount = (uint8_t)((batUiTickCount + 1U) % BAT_UI_UPDATE_TICKS);
+
         /* Poll therapy status and update run screen if active. */
         if(GetActiveScreenId() == UI_THPY_RUN_SCREEN)
         {
@@ -372,12 +431,13 @@ static void AppMgrTask(void *args)
             ThpyMgrGetTherapyStatus(&status);
             HandleOnOffPhases(&status);
             ThpyRunUpdateStatus(&status);
+            activeFault = status.fault;
         }
 
-        /* Monitor switch press and turn ON buzzer */
-        PollSwitches();
+        /* Poll buzzer-triggering events (switch press, low battery, pipe leak). */
+        PollBuzzerEvents(batV, activeFault);
 
-        APPHAL_Delay(100);
+        APPHAL_Delay(APP_MGR_LOOP_PERIOD_MS);
     }
 }
 

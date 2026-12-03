@@ -13,12 +13,48 @@
 #include "screens/thpy_config_screen.h"
 #include "screens/thpy_run_screen.h"
 #include <stddef.h>
+#include <string.h>
+
+LV_FONT_DECLARE(mono_16);
+LV_FONT_DECLARE(mono_24);
+
+#define BAT_BAR_COUNT               4U
+#define BAT_BODY_X_PX               266
+#define BAT_BODY_Y_PX               10
+#define BAT_BODY_W_PX               36
+#define BAT_BODY_H_PX               18
+#define BAT_CAP_W_PX                3
+#define BAT_CAP_H_PX                8
+#define BAT_BAR_W_PX                5
+#define BAT_BAR_H_PX                10
+#define BAT_BAR_GAP_PX              2
+#define BAT_BAR_PAD_X_PX            3
+#define BAT_BAR_PAD_Y_PX            2
+#define BAT_LOW_LBL_X_PX            228
+#define BAT_LOW_LBL_Y_PX            11
+
+#define BAT_MIN_VOLTAGE_V           9.2f
+#define BAT_MAX_VOLTAGE_V           12.0f
+#define BAT_DEFAULT_VOLTAGE_V       12.0f
+
+typedef struct
+{
+    lv_obj_t *titleLabel;
+    lv_obj_t *dividerLine;
+    lv_obj_t *batBody;
+    lv_obj_t *batCap;
+    lv_obj_t *batBars[BAT_BAR_COUNT];
+    lv_obj_t *batLowLabel;
+} ui_header_t;
 
 static screen_handle_t activeScreenHandles = { 0 };
 static ui_screens_t activeScreen = UI_NO_SCREEN;
 static lv_style_t styleScreen;
+static ui_header_t activeHeader = { 0 };
+static float cachedBatVoltageV = BAT_DEFAULT_VOLTAGE_V;
 
 static void DeleteActiveScreen(void);
+static void ApplyBatteryToHeader(float batVoltageV);
 
 static void DeleteActiveScreen(void)
 {
@@ -28,6 +64,70 @@ static void DeleteActiveScreen(void)
          * callbacks do not free the active object mid-event. */
         lv_obj_delete_async(activeScreenHandles.screenHandle);
         activeScreenHandles.screenHandle = NULL;
+    }
+    memset(&activeHeader, 0, sizeof(activeHeader));
+}
+
+static void ApplyBatteryToHeader(float batVoltageV)
+{
+    if(activeHeader.batBody == NULL)
+    {
+        return;
+    }
+
+    uint8_t activeBars = 0U;
+    lv_color_t barColor = lv_color_hex(0x1E8E3E);
+    lv_color_t frameColor = lv_color_hex(0x005A9C);
+    bool isCriticalLow = (batVoltageV <= BAT_MIN_VOLTAGE_V);
+
+    if(isCriticalLow)
+    {
+        activeBars = 1U;
+        barColor   = lv_color_hex(0xC62828);
+        frameColor = lv_color_hex(0xC62828);
+        lv_obj_set_hidden(activeHeader.batLowLabel, false);
+    }
+    else
+    {
+        float pct = ((batVoltageV - BAT_MIN_VOLTAGE_V) /
+                     (BAT_MAX_VOLTAGE_V - BAT_MIN_VOLTAGE_V)) * 100.0f;
+
+        if(pct >= 75.0f)
+        {
+            activeBars = 4U;
+        }
+        else if(pct >= 50.0f)
+        {
+            activeBars = 3U;
+        }
+        else if(pct >= 25.0f)
+        {
+            activeBars = 2U;
+        }
+        else
+        {
+            activeBars = 1U;
+            barColor   = lv_color_hex(0xE37400);
+            frameColor = lv_color_hex(0xE37400);
+        }
+
+        lv_obj_set_hidden(activeHeader.batLowLabel, true);
+    }
+
+    lv_obj_set_style_border_color(activeHeader.batBody, frameColor, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(activeHeader.batCap, frameColor, LV_PART_MAIN);
+
+    for(uint8_t i = 0U; i < BAT_BAR_COUNT; i++)
+    {
+        if(i < activeBars)
+        {
+            lv_obj_set_style_bg_color(activeHeader.batBars[i], barColor, LV_PART_MAIN);
+            lv_obj_set_hidden(activeHeader.batBars[i], false);
+        }
+        else
+        {
+            lv_obj_set_hidden(activeHeader.batBars[i], true);
+        }
     }
 }
 
@@ -135,4 +235,75 @@ void CreateScreen(void)
     lv_obj_add_style(activeScreenHandles.screenHandle, &styleScreen, LV_PART_MAIN);
     lv_obj_set_size(activeScreenHandles.screenHandle, HORIZONTAL_RES, VERTICAL_RES);
     lv_screen_load(activeScreenHandles.screenHandle);
+}
+
+void UICreateHeader(lv_obj_t *scr, const char *title)
+{
+    memset(&activeHeader, 0, sizeof(activeHeader));
+
+    activeHeader.titleLabel = lv_label_create(scr);
+    lv_label_set_text(activeHeader.titleLabel, title);
+    lv_obj_set_style_text_font(activeHeader.titleLabel, &mono_24, LV_PART_MAIN);
+    lv_obj_set_style_text_color(activeHeader.titleLabel, lv_color_hex(0x005A9C), LV_PART_MAIN);
+    lv_obj_set_pos(activeHeader.titleLabel, 14, 6);
+
+    activeHeader.dividerLine = lv_obj_create(scr);
+    lv_obj_set_size(activeHeader.dividerLine, HORIZONTAL_RES - 28, 2);
+    lv_obj_set_pos(activeHeader.dividerLine, 14, 38);
+    lv_obj_set_style_bg_color(activeHeader.dividerLine, lv_color_hex(0x005A9C), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(activeHeader.dividerLine, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(activeHeader.dividerLine, 0, LV_PART_MAIN);
+
+    activeHeader.batLowLabel = lv_label_create(scr);
+    lv_label_set_text(activeHeader.batLowLabel, "LOW");
+    lv_obj_set_style_text_font(activeHeader.batLowLabel, &mono_16, LV_PART_MAIN);
+    lv_obj_set_style_text_color(activeHeader.batLowLabel, lv_color_hex(0xC62828), LV_PART_MAIN);
+    lv_obj_set_pos(activeHeader.batLowLabel, BAT_LOW_LBL_X_PX, BAT_LOW_LBL_Y_PX);
+    lv_obj_set_hidden(activeHeader.batLowLabel, true);
+
+    activeHeader.batBody = lv_obj_create(scr);
+    lv_obj_set_size(activeHeader.batBody, BAT_BODY_W_PX, BAT_BODY_H_PX);
+    lv_obj_set_pos(activeHeader.batBody, BAT_BODY_X_PX, BAT_BODY_Y_PX);
+    lv_obj_set_style_radius(activeHeader.batBody, 2, LV_PART_MAIN);
+    lv_obj_set_style_border_width(activeHeader.batBody, 2, LV_PART_MAIN);
+    lv_obj_set_style_border_color(activeHeader.batBody, lv_color_hex(0x005A9C), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(activeHeader.batBody, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(activeHeader.batBody, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(activeHeader.batBody, 0, LV_PART_MAIN);
+    lv_obj_set_scrollable(activeHeader.batBody, false);
+
+    activeHeader.batCap = lv_obj_create(scr);
+    lv_obj_set_size(activeHeader.batCap, BAT_CAP_W_PX, BAT_CAP_H_PX);
+    lv_obj_set_pos(activeHeader.batCap,
+                   BAT_BODY_X_PX + BAT_BODY_W_PX,
+                   BAT_BODY_Y_PX + ((BAT_BODY_H_PX - BAT_CAP_H_PX) / 2));
+    lv_obj_set_style_radius(activeHeader.batCap, 1, LV_PART_MAIN);
+    lv_obj_set_style_border_width(activeHeader.batCap, 0, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(activeHeader.batCap, lv_color_hex(0x005A9C), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(activeHeader.batCap, LV_OPA_COVER, LV_PART_MAIN);
+
+    for(uint8_t i = 0U; i < BAT_BAR_COUNT; i++)
+    {
+        int32_t barX = BAT_BAR_PAD_X_PX + ((int32_t)i * (BAT_BAR_W_PX + BAT_BAR_GAP_PX));
+        lv_obj_t *bar = lv_obj_create(activeHeader.batBody);
+
+        lv_obj_set_size(bar, BAT_BAR_W_PX, BAT_BAR_H_PX);
+        lv_obj_set_pos(bar, barX, BAT_BAR_PAD_Y_PX);
+        lv_obj_set_style_radius(bar, 1, LV_PART_MAIN);
+        lv_obj_set_style_border_width(bar, 0, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_scrollable(bar, false);
+
+        activeHeader.batBars[i] = bar;
+    }
+
+    ApplyBatteryToHeader(cachedBatVoltageV);
+}
+
+void UIUpdateBattery(float batVoltageV)
+{
+    GuiAcquireLock();
+    cachedBatVoltageV = batVoltageV;
+    ApplyBatteryToHeader(cachedBatVoltageV);
+    GuiReleaseLock();
 }
