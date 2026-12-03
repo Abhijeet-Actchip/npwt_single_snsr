@@ -38,6 +38,8 @@ void UISelectScreen(ui_screens_t screenId);
 void CreateScreen(void);
 lv_obj_t *GetActiveScreenHandle(void);
 ui_screens_t GetActiveScreenId(void);
+void UICreateHeader(lv_obj_t *scr, const char *title);
+void UIUpdateBattery(float batVoltageV);
 
 #ifdef __cplusplus
 }

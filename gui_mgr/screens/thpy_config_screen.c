@@ -20,7 +20,6 @@
 #include <string.h>
 
 LV_FONT_DECLARE(mono_16);
-LV_FONT_DECLARE(mono_24);
 
 #define THPY_PRESS_MAX_VAL_MMHG     (-40)
 #define THPY_PRESS_MIN_VAL_MMHG     (-300)
@@ -55,8 +54,6 @@ typedef enum
 typedef struct
 {
     lv_obj_t *screenHandle;
-    lv_obj_t *titleLabel;
-    lv_obj_t *dividerLine;
     lv_obj_t *itemObjs[CFG_MAX_ITEMS];
     lv_obj_t *itemLabels[CFG_MAX_ITEMS];
     cfg_item_id_t items[CFG_MAX_ITEMS];
@@ -78,9 +75,9 @@ static const char *ModeTitle(thpy_sel_mode_t mode)
 {
     switch(mode)
     {
-        case THPY_SEL_CONTINUOUS: return "CONFIG: CONTINUOUS";
-        case THPY_SEL_CYCLIC:     return "CONFIG: CYCLIC";
-        case THPY_SEL_VARIABLE:   return "CONFIG: VARIABLE";
+        case THPY_SEL_CONTINUOUS: return "CONTINUOUS";
+        case THPY_SEL_CYCLIC:     return "CYCLIC";
+        case THPY_SEL_VARIABLE:   return "VARIABLE";
         default:                  return "CONFIG";
     }
 }
@@ -379,18 +376,7 @@ void ShowThpyConfigScreen(void)
         thpyConfig.minPressureMmHg = 0;
     }
 
-    cfgUi.titleLabel = lv_label_create(scr);
-    lv_label_set_text(cfgUi.titleLabel, ModeTitle(thpyConfig.mode));
-    lv_obj_set_style_text_font(cfgUi.titleLabel, &mono_24, LV_PART_MAIN);
-    lv_obj_set_style_text_color(cfgUi.titleLabel, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_pos(cfgUi.titleLabel, 14, 6);
-
-    cfgUi.dividerLine = lv_obj_create(scr);
-    lv_obj_set_size(cfgUi.dividerLine, HORIZONTAL_RES - 28, 2);
-    lv_obj_set_pos(cfgUi.dividerLine, 14, 38);
-    lv_obj_set_style_bg_color(cfgUi.dividerLine, lv_color_hex(0x005A9C), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(cfgUi.dividerLine, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_border_width(cfgUi.dividerLine, 0, LV_PART_MAIN);
+    UICreateHeader(scr, ModeTitle(thpyConfig.mode));
 
     if(thpyConfig.mode == THPY_SEL_CONTINUOUS)
     {
