@@ -412,7 +412,7 @@ extern "C" {
 #define USE_HAL_IWDG_REGISTER_CALLBACKS         0U
 #define USE_HAL_IWDG_USER_DATA                  0U
 /* IWDG time unit configuration */
-#define USE_HAL_IWDG_TIME_UNIT                  HAL_IWDG_TIME_UNIT_MS
+#define USE_HAL_IWDG_TIME_UNIT                  HAL_IWDG_TIME_UNIT_S
 /* IWDG hardware start configuration
    warning: In case of starting IWDG in Hardware mode, make sure that
    USE_HAL_IWDG_HARDWARE_START is aligned with OB activated set for IWDG */
