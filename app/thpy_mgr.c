@@ -35,8 +35,7 @@ typedef struct _thpy_mgr_state_t
     plantData_t       snsrData;
     thpy_status_t     thpyStatus;   /* Snapshot updated every 100 ms */
 
-    SemaphoreHandle_t stateLock;    /* Recursive: protects thpyObj */
-    SemaphoreHandle_t statusLock;   /* Non-recursive: protects thpyStatus    */
+    SemaphoreHandle_t stateLock;    /* Mutex: protects thpyObj */
     SemaphoreHandle_t timerOvfSem;
     TimerHandle_t     perTimer;
     TaskHandle_t      taskHandle;
@@ -49,24 +48,13 @@ static thpy_mgr_state_t svcState;
  * --------------------------------------------------------------------------- */
 static void AcquireStateLock(void)
 {
-    BaseType_t ok = xSemaphoreTakeRecursive(svcState.stateLock, pdMS_TO_TICKS(2000));
+    BaseType_t ok = xSemaphoreTake(svcState.stateLock, pdMS_TO_TICKS(300));
     APP_ASSERT(ok == pdTRUE);
 }
 
 static void ReleaseStateLock(void)
 {
     xSemaphoreGiveRecursive(svcState.stateLock);
-}
-
-static void AcquireStatusLock(void)
-{
-    BaseType_t ok = xSemaphoreTake(svcState.statusLock, pdMS_TO_TICKS(2000));
-    APP_ASSERT(ok == pdTRUE);
-}
-
-static void ReleaseStatusLock(void)
-{
-    xSemaphoreGive(svcState.statusLock);
 }
 
 static void PerTimerOvfEvt(TimerHandle_t xTimer)
@@ -103,9 +91,7 @@ static void UpdateStatusthpyStatusshot(void)
         thpyStatus.leakPercent    = 0;
     }
 
-    AcquireStatusLock();
     svcState.thpyStatus = thpyStatus;
-    ReleaseStatusLock();
 }
 
 /* ---------------------------------------------------------------------------
@@ -149,12 +135,6 @@ int8_t ThpyMgrInit(void)
 
     svcState.stateLock = xSemaphoreCreateRecursiveMutex();
     if(svcState.stateLock == NULL)
-    {
-        return APP_ERR_NO_MEM;
-    }
-
-    svcState.statusLock = xSemaphoreCreateMutex();
-    if(svcState.statusLock == NULL)
     {
         return APP_ERR_NO_MEM;
     }
@@ -279,9 +259,7 @@ int8_t ThpyMgrGetTherapyStatus(thpy_status_t *out)
         return APP_ERR_INV_ARG;
     }
 
-    AcquireStatusLock();
     *out = svcState.thpyStatus;
-    ReleaseStatusLock();
 
     return APP_ERR_NONE;
 }

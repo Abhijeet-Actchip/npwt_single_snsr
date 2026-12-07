@@ -139,7 +139,7 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 			trice8(iD(2984), "dbg: Switch DI4 State: %d\n", di4);
 			trice8(iD(2985), "dbg: Switch DI5 State: %d\n", di5);
 
-			APPHAL_Delay(500);
+			APPHAL_Delay(3000);
 		}
 	}
 
@@ -161,6 +161,7 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 		Board_CtrlDisplayBacklight(en);
 		Board_CtrlValve(en);
 		Board_LedPwrOnCtrl(en);
+		Board_CtrlBuzzerPWM(en);
 	}
 
 	static void TestThread(void *args)

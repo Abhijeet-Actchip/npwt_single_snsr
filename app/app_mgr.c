@@ -361,6 +361,38 @@ static void PollBuzzerEvents(float batV, thpy_fault_t activeFault)
     Board_CtrlBuzzerPWM((swBeep || lowBatBeep || leakBeep) ? 1U : 0U);
 }
 
+/* Read battery voltage and update Battery UI */
+static void PollAndUpdateBatteryUI(float *batV)
+{
+	if(batV == NULL)
+		return;
+
+	static uint8_t batUiTickCount = 0U;
+    SnsrMgrGetBatV(batV);
+	if(batUiTickCount == 0U)
+	{
+		UIUpdateBattery(*batV);
+	}
+	batUiTickCount = (uint8_t)((batUiTickCount + 1U) % BAT_UI_UPDATE_TICKS);
+}
+
+/* Get therapy status and update UI */
+static void PollAndUpdateThpyStatus(thpy_fault_t *fault)
+{
+	if(fault == NULL)
+		return;
+
+	/* Poll therapy status and update run screen if active. */
+	if(GetActiveScreenId() == UI_THPY_RUN_SCREEN)
+	{
+		thpy_status_t status = { 0 };
+		ThpyMgrGetTherapyStatus(&status);
+		HandleOnOffPhases(&status);
+		ThpyRunUpdateStatus(&status);
+		*fault = status.fault;
+	}
+}
+
 /* ---------------------------------------------------------------------------
  * AppMgr task
  * --------------------------------------------------------------------------- */
@@ -396,9 +428,7 @@ static void AppMgrTask(void *args)
     APPHAL_Delay(BOOT_SCR_DURATION_MS);
     UISelectScreen(UI_THPY_SELECT_SCREEN);
 
-
     thpy_fault_t activeFault = THPY_FAULT_NONE;
-    uint8_t batUiTickCount = 0U;
     float batV = (float)BATTERY_MAX_VOLTAGE;
 
     while(1)
@@ -417,24 +447,8 @@ static void AppMgrTask(void *args)
         BatteryMonitoring(isRunningOnBat);
 #endif
 
-        SnsrMgrGetBatV(&batV);
-        if(batUiTickCount == 0U)
-        {
-            UIUpdateBattery(batV);
-        }
-        batUiTickCount = (uint8_t)((batUiTickCount + 1U) % BAT_UI_UPDATE_TICKS);
-
-        /* Poll therapy status and update run screen if active. */
-        if(GetActiveScreenId() == UI_THPY_RUN_SCREEN)
-        {
-            thpy_status_t status = { 0 };
-            ThpyMgrGetTherapyStatus(&status);
-            HandleOnOffPhases(&status);
-            ThpyRunUpdateStatus(&status);
-            activeFault = status.fault;
-        }
-
-        /* Poll buzzer-triggering events (switch press, low battery, pipe leak). */
+        PollAndUpdateBatteryUI(&batV);
+        PollAndUpdateThpyStatus(&activeFault);
         PollBuzzerEvents(batV, activeFault);
 
         APPHAL_Delay(APP_MGR_LOOP_PERIOD_MS);
