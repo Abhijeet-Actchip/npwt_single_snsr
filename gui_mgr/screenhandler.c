@@ -8,6 +8,7 @@
 #include "screenhandler.h"
 #include "app/gui_mgr.h"
 #include "app_utils/assert/app_assert.h"
+#include "app_utils/trice/trice.h"
 #include "screens/boot_screen.h"
 #include "screens/thpy_select_screen.h"
 #include "screens/thpy_config_screen.h"
@@ -184,21 +185,25 @@ void UISelectScreen(ui_screens_t screenId)
     switch(screenId)
     {
         case UI_BOOT_SCREEN:
+            trice0(iD(1311), "dbg: UI : Screen -> BOOT\n");
             ShowBootScreen();
             activeScreen = UI_BOOT_SCREEN;
             break;
 
         case UI_THPY_SELECT_SCREEN:
+            trice0(iD(1609), "dbg: UI : Screen -> THPY_SELECT\n");
             ShowThpySelectScreen();
             activeScreen = UI_THPY_SELECT_SCREEN;
             break;
 
         case UI_THPY_CONFIG_SCREEN:
+            trice0(iD(2654), "dbg: UI : Screen -> THPY_CONFIG\n");
             ShowThpyConfigScreen();
             activeScreen = UI_THPY_CONFIG_SCREEN;
             break;
 
         case UI_THPY_RUN_SCREEN:
+            trice0(iD(3936), "dbg: UI : Screen -> THPY_RUN\n");
             ShowThpyRunScreen();
             activeScreen = UI_THPY_RUN_SCREEN;
             break;

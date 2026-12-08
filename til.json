@@ -11,6 +11,10 @@
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Enabled\\n"
 	},
+	"1311": {
+		"Type": "trice0",
+		"Strg": "dbg: UI : Screen -\u003e BOOT\\n"
+	},
 	"1487": {
 		"Type": "trice",
 		"Strg": "dbg: EE Initialized...\\n"
@@ -18,6 +22,10 @@
 	"1586": {
 		"Type": "trice32",
 		"Strg": "Battery Charging status : %d\\n"
+	},
+	"1609": {
+		"Type": "trice0",
+		"Strg": "dbg: UI : Screen -\u003e THPY_SELECT\\n"
 	},
 	"1672": {
 		"Type": "trice8",
@@ -62,6 +70,10 @@
 	"2647": {
 		"Type": "trice0",
 		"Strg": "dbg: APP-MGR : Therapy STOP\\n"
+	},
+	"2654": {
+		"Type": "trice0",
+		"Strg": "dbg: UI : Screen -\u003e THPY_CONFIG\\n"
 	},
 	"2773": {
 		"Type": "trice0",
@@ -138,6 +150,10 @@
 	"3883": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Therapy START mode=%d target=%d\\n"
+	},
+	"3936": {
+		"Type": "trice0",
+		"Strg": "dbg: UI : Screen -\u003e THPY_RUN\\n"
 	},
 	"3951": {
 		"Type": "trice32",

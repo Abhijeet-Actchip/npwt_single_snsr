@@ -16,6 +16,7 @@
 
 #define GUI_REFRESH_DEL_MS			10
 #define GUI_TICK_DEL_MS				10
+#define KEYPAD_DEBOUNCE_COUNT		3U
 /* Adjust if switches are active-high on hardware */
 #define KEYPAD_SW_ACTIVE_STATE		(SW_POL_ACTIVE_HIGH == 1)
 
@@ -45,25 +46,61 @@ static const keypad_map_t keypadMap[] = {
 	{ Board_ReadSwLEFT,  LV_KEY_LEFT,  "LEFT"  },
 };
 
+/* Poll switches with per-key debounce; reject multi-key presses (>1 active). */
 static void KeypadReadCb(lv_indev_t *indev, lv_indev_data_t *data)
 {
+	static uint8_t debounceCnt[sizeof(keypadMap) / sizeof(keypadMap[0])] = { 0 };
 	static uint32_t lastKey = 0U;
 	(void)indev;
 
-	for(size_t i = 0U; i < (sizeof(keypadMap) / sizeof(keypadMap[0])); i++)
+	size_t activeCount = 0U;
+	size_t activeIdx = 0U;
+	const size_t keyCount = sizeof(keypadMap) / sizeof(keypadMap[0]);
+
+	/* Scan all switches so no key is prioritized over another. */
+	for(size_t i = 0U; i < keyCount; i++)
 	{
 		if(keypadMap[i].readFn() == KEYPAD_SW_ACTIVE_STATE)
 		{
-			if(!state.isKeyPressed || (lastKey != keypadMap[i].lvKey))
-			{
-				TRICE_S(id(3798), "dbg: GUI-MGR : Key PRESSED %s\n", keypadMap[i].name);
-			}
-			lastKey = keypadMap[i].lvKey;
-			data->key = lastKey;
-			data->state = LV_INDEV_STATE_PRESSED;
-			state.isKeyPressed = true;
-			return;
+			activeIdx = i;
+			activeCount++;
 		}
+		else
+		{
+			debounceCnt[i] = 0U;
+		}
+	}
+
+	/* Allow only a single switch press at a time; treat 0 or >1 as released. */
+	if(activeCount != 1U)
+	{
+		for(size_t i = 0U; i < keyCount; i++)
+		{
+			debounceCnt[i] = 0U;
+		}
+		data->key = lastKey;
+		data->state = LV_INDEV_STATE_RELEASED;
+		state.isKeyPressed = false;
+		return;
+	}
+
+	/* Debounce the single active switch before reporting PRESSED. */
+	if(debounceCnt[activeIdx] < KEYPAD_DEBOUNCE_COUNT)
+	{
+		debounceCnt[activeIdx]++;
+	}
+
+	if(debounceCnt[activeIdx] >= KEYPAD_DEBOUNCE_COUNT)
+	{
+		if(!state.isKeyPressed || (lastKey != keypadMap[activeIdx].lvKey))
+		{
+			TRICE_S(id(3798), "dbg: GUI-MGR : Key PRESSED %s\n", keypadMap[activeIdx].name);
+		}
+		lastKey = keypadMap[activeIdx].lvKey;
+		data->key = lastKey;
+		data->state = LV_INDEV_STATE_PRESSED;
+		state.isKeyPressed = true;
+		return;
 	}
 
 	data->key = lastKey;

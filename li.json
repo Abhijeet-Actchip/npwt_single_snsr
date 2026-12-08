@@ -11,6 +11,10 @@
 		"File": "testsuite.c",
 		"Line": 251
 	},
+	"1311": {
+		"File": "screenhandler.c",
+		"Line": 188
+	},
 	"1487": {
 		"File": "testsuite.c",
 		"Line": 413
@@ -18,6 +22,10 @@
 	"1586": {
 		"File": "testsuite.c",
 		"Line": 456
+	},
+	"1609": {
+		"File": "screenhandler.c",
+		"Line": 194
 	},
 	"1672": {
 		"File": "testsuite.c",
@@ -62,6 +70,10 @@
 	"2647": {
 		"File": "app_mgr.c",
 		"Line": 559
+	},
+	"2654": {
+		"File": "screenhandler.c",
+		"Line": 200
 	},
 	"2773": {
 		"File": "lv_port_st7789.c",
@@ -138,6 +150,10 @@
 	"3883": {
 		"File": "app_mgr.c",
 		"Line": 527
+	},
+	"3936": {
+		"File": "screenhandler.c",
+		"Line": 206
 	},
 	"3951": {
 		"File": "app_mgr.c",
