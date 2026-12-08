@@ -65,7 +65,7 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 		/* Update dbg global variable */
 		vacPres = snsrData->vacuumPressure;
 
-		trice32(iD(7678), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\n\t Vac Pressure = %0.2f mmHg\n\t Error = %0.2f\n",
+		trice32(iD(3963), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\n\t Vac Pressure = %0.2f mmHg\n\t Error = %0.2f\n",
 				aFloat(setPressure), aFloat(snsrData->vacuumPressure), aFloat(err));
 
 		if(!holdPress)

@@ -13,6 +13,12 @@
 #include "../app_utils/assert/app_assert.h"
 #include "../app_utils/trice/trice.h"
 
+#if (RUN_DISPLAY_TEXT_TEST == 1) || (RUN_DISPLAY_BUTTONS_TEST == 1)
+#define TEST_TASK_STACK_SIZE		GUI_MGR_STACK_SIZE
+#else
+#define TEST_TASK_STACK_SIZE		DIAG_SVC_STACK_SIZE
+#endif
+
 static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 {
 	int8_t retVal;
@@ -24,7 +30,7 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 	/* Create test thread task. */
 	status = xTaskCreate(taskFn, taskName,
-			DIAG_SVC_STACK_SIZE, NULL,
+			TEST_TASK_STACK_SIZE, NULL,
 			DIAG_SVC_PRIORITY, NULL);
 	APP_ASSERT(status == pdPASS);
 

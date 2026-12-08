@@ -38,15 +38,12 @@ system_status_t mx_gpio_default_init(void)
 
   /*
     GPIO pin labels :
-    PA2   ---------> VBAT_DIV_EN
-    PA3   ---------> BOOST_13V_EN
-    PA4   ---------> BACKLIGHT_CTRL
     PA8   ---------> DI_2
     */
-  /* Configure PA2, PA3, PA4, PA8 GPIO pins in input mode */
+  /* Configure PA8 GPIO pin in input mode */
   gpio_config.mode            = HAL_GPIO_MODE_INPUT;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
-  if (HAL_GPIO_Init(HAL_GPIOA, VBAT_DIV_EN_PIN | BOOST_13V_EN_PIN | BACKLIGHT_CTRL_PIN | DI_2_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOA, DI_2_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
@@ -67,16 +64,19 @@ system_status_t mx_gpio_default_init(void)
 
   /*
     GPIO pin labels :
+    PA2   ---------> VBAT_DIV_EN
+    PA3   ---------> BOOST_13V_EN
+    PA4   ---------> BACKLIGHT_CTRL
     PA9   ---------> VALVE_CTRL_EN
     PA10  ---------> VACCUM_CTRL_EN
     */
-  /* Configure PA9, PA10 GPIO pins in output mode */
+  /* Configure PA2, PA3, PA4, PA9, PA10 GPIO pins in output mode */
   gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
   gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
   gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
   gpio_config.init_state      = HAL_GPIO_PIN_RESET;
-  if (HAL_GPIO_Init(HAL_GPIOA, VALVE_CTRL_EN_PIN | VACCUM_CTRL_EN_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOA, VBAT_DIV_EN_PIN | BOOST_13V_EN_PIN | BACKLIGHT_CTRL_PIN | VALVE_CTRL_EN_PIN | VACCUM_CTRL_EN_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
@@ -85,33 +85,33 @@ system_status_t mx_gpio_default_init(void)
     GPIO pin labels :
     PB0   ---------> DISPLAY_CS
     PB1   ---------> DISPLAY_RESET
+    PB2   ---------> DISPLAY_RS
     PB9   ---------> DONE_STS
     PB10  ---------> DISPLAY_PWR_EN
     */
-  /* Configure PB0, PB1, PB9, PB10 GPIO pins in output mode */
+  /* Configure PB0, PB1, PB2, PB9, PB10 GPIO pins in output mode */
   gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
   gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
   gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
   gpio_config.init_state      = HAL_GPIO_PIN_RESET;
-  if (HAL_GPIO_Init(HAL_GPIOB, DISPLAY_CS_PIN | DISPLAY_RESET_PIN | DONE_STS_PIN | DISPLAY_PWR_EN_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOB, DISPLAY_CS_PIN | DISPLAY_RESET_PIN | DISPLAY_RS_PIN | DONE_STS_PIN | DISPLAY_PWR_EN_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
 
   /*
     GPIO pin labels :
-    PB2   ---------> DISPLAY_RS
     PB4   ---------> DI_4
     PB5   ---------> DI_3
     PB7   ---------> DI_1
     PB8   ---------> CHRG_STS
     PB15  ---------> DI_5
     */
-  /* Configure PB2, PB4, PB5, PB7, PB8, PB15 GPIO pins in input mode */
+  /* Configure PB4, PB5, PB7, PB8, PB15 GPIO pins in input mode */
   gpio_config.mode            = HAL_GPIO_MODE_INPUT;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
-  if (HAL_GPIO_Init(HAL_GPIOB, DISPLAY_RS_PIN | DI_4_PIN | DI_3_PIN | DI_1_PIN | CHRG_STS_PIN | DI_5_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOB, DI_4_PIN | DI_3_PIN | DI_1_PIN | CHRG_STS_PIN | DI_5_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }

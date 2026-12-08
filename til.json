@@ -59,6 +59,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: diag: APPMGR stack rem = %d \\n"
 	},
+	"2773": {
+		"Type": "trice0",
+		"Strg": "dbg: display draw buffer malloc failed\\n"
+	},
 	"2916": {
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 2 State: %d\\n"
@@ -122,6 +126,10 @@
 	"3951": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Flash flag update, uvCutOff state : %d\\n"
+	},
+	"3963": {
+		"Type": "trice32",
+		"Strg": "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\\n\\t Vac Pressure = %0.2f mmHg\\n\\t Error = %0.2f\\n"
 	},
 	"4000": {
 		"Type": "trice8",
