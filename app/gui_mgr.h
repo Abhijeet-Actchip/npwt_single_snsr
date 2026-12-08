@@ -13,6 +13,7 @@
 
 int8_t GuiMgrInit(void);
 bool GuiMgrIsReady(void);
+bool GuiMgrIsKeyPressed(void);
 
 void GuiAcquireLock(void);
 void GuiReleaseLock(void);

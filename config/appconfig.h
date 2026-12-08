@@ -17,6 +17,9 @@ extern "C" {
 /* Define Motor Polarity */
 #define VAC_MOTOR_POL_HIGH			0
 
+/* Define Switch Polarity (1 = active-high, 0 = active-low) */
+#define SW_POL_ACTIVE_HIGH			1
+
 /* Define Board-ID macros here. */
 #define BOARD_ID_V1_0				1
 
@@ -35,7 +38,7 @@ extern "C" {
 #define THERAPY_MGR_STACK_SIZE		512
 
 #define APP_MGR_PRIORITY			(tskIDLE_PRIORITY + 2)
-#define APP_MGR_STACK_SIZE			256
+#define APP_MGR_STACK_SIZE			1024
 
 #define GUI_MGR_PRIORITY			(tskIDLE_PRIORITY + 1)
 #define GUI_MGR_STACK_SIZE			1024

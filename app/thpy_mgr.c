@@ -48,7 +48,7 @@ static thpy_mgr_state_t svcState;
  * --------------------------------------------------------------------------- */
 static void AcquireStateLock(void)
 {
-    BaseType_t ok = xSemaphoreTake(svcState.stateLock, pdMS_TO_TICKS(300));
+    BaseType_t ok = xSemaphoreTakeRecursive(svcState.stateLock, pdMS_TO_TICKS(2000));
     APP_ASSERT(ok == pdTRUE);
 }
 

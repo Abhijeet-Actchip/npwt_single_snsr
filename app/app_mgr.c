@@ -52,10 +52,13 @@
 #define BOOT_SCR_DURATION_MS            5000U
 #define APP_MGR_LOOP_PERIOD_MS          100U
 #define BAT_UI_UPDATE_TICKS             5U      /* 500 ms */
-#define LOW_BAT_BEEP_PERIOD_TICKS       20U     /* 2.0 s period */
-#define LOW_BAT_BEEP_ON_TICKS           2U      /* 200 ms ON */
-#define PIPE_LEAK_BEEP_PERIOD_TICKS     10U     /* 1.0 s period */
-#define PIPE_LEAK_BEEP_ON_TICKS         3U      /* 300 ms ON */
+#define WARN_BEEP_ON_TICKS              3U      /* 300 ms ON */
+#define WARN_BEEP_OFF_TICKS             7U      /* 700 ms OFF */
+#define WARN_BEEP_PULSE_TICKS           (WARN_BEEP_ON_TICKS + WARN_BEEP_OFF_TICKS)
+#define WARN_BEEP_COUNT                 5U
+#define WARN_BEEP_PHASE_TICKS           (WARN_BEEP_COUNT * WARN_BEEP_PULSE_TICKS)
+#define WARN_SILENCE_TICKS              300U    /* 30 s OFF (300 * 100 ms) */
+#define WARN_CYCLE_TOTAL_TICKS          (WARN_BEEP_PHASE_TICKS + WARN_SILENCE_TICKS)
 
 /* ---------------------------------------------------------------------------
  * Private state
@@ -291,6 +294,8 @@ static void HandleOnOffPhases(const thpy_status_t *status)
         req.hasTherapyTime = true;
         req.therapyTimeS   = (int32_t)cfg->offTimeSec;
 
+        trice32(iD(4355), "dbg: APP-MGR : Therapy phase OFF target=%d dur=%d\n",
+                (int32_t)appState.minPressureMmHg, (int32_t)cfg->offTimeSec);
         ThpyMgrRunTherapy(&req);
     }
     else
@@ -304,57 +309,51 @@ static void HandleOnOffPhases(const thpy_status_t *status)
         req.hasTherapyTime = true;
         req.therapyTimeS   = (int32_t)cfg->onTimeSec;
 
+        trice32(iD(3164), "dbg: APP-MGR : Therapy phase ON target=%d dur=%d\n",
+                (int32_t)cfg->maxPressureMmHg, (int32_t)cfg->onTimeSec);
         ThpyMgrRunTherapy(&req);
     }
 }
 
-/* Poll switches and return true if any switch is pressed. */
-static bool PollSwitches(void)
+/* Run 5-beep / 30 s silent warning cycle while active; reset when inactive. */
+static bool RunWarningBeepCycle(bool isActive, uint16_t *tickCount)
 {
-    /* True values mean switch not pressed (active-low hardware). */
-    bool noSwPressed = (Board_ReadSwDOWN() && Board_ReadSwUP() &&
-                        Board_ReadSwLEFT() && Board_ReadSwRIGHT() &&
-                        Board_ReadSwENTER());
+    if(!isActive)
+    {
+        *tickCount = 0U;
+        return false;
+    }
 
-    return !noSwPressed;
+    bool beepOn = false;
+    if(*tickCount < WARN_BEEP_PHASE_TICKS)
+    {
+        beepOn = ((*tickCount % WARN_BEEP_PULSE_TICKS) < WARN_BEEP_ON_TICKS);
+    }
+
+    *tickCount = (uint16_t)((*tickCount + 1U) % WARN_CYCLE_TOTAL_TICKS);
+    return beepOn;
 }
 
 /* Periodic buzzer pattern while battery voltage is at or below threshold. */
 static bool LowBatteryVoltageWarning(float batV)
 {
-    static uint8_t tickCount = 0U;
+    static uint16_t tickCount = 0U;
 
-    if(batV > BATTERY_VOLTAGE_THRESH)
-    {
-        tickCount = 0U;
-        return false;
-    }
-
-    bool beepOn = (tickCount < LOW_BAT_BEEP_ON_TICKS);
-    tickCount = (uint8_t)((tickCount + 1U) % LOW_BAT_BEEP_PERIOD_TICKS);
-    return beepOn;
+    return RunWarningBeepCycle((batV <= BATTERY_VOLTAGE_THRESH), &tickCount);
 }
 
 /* Periodic buzzer pattern while THPY_FAULT_PIPE_LEAKING is active. */
 static bool PipeLeakWarning(thpy_fault_t fault)
 {
-    static uint8_t tickCount = 0U;
+    static uint16_t tickCount = 0U;
 
-    if(fault != THPY_FAULT_PIPE_LEAKING)
-    {
-        tickCount = 0U;
-        return false;
-    }
-
-    bool beepOn = (tickCount < PIPE_LEAK_BEEP_ON_TICKS);
-    tickCount = (uint8_t)((tickCount + 1U) % PIPE_LEAK_BEEP_PERIOD_TICKS);
-    return beepOn;
+    return RunWarningBeepCycle((fault == THPY_FAULT_PIPE_LEAKING), &tickCount);
 }
 
 /* Poll switch, low battery, and pipe leak events and drive buzzer PWM. */
 static void PollBuzzerEvents(float batV, thpy_fault_t activeFault)
 {
-    bool swBeep     = PollSwitches();
+    bool swBeep     = GuiMgrIsKeyPressed();
     bool lowBatBeep = LowBatteryVoltageWarning(batV);
     bool leakBeep   = PipeLeakWarning(activeFault);
 
@@ -391,6 +390,10 @@ static void PollAndUpdateThpyStatus(thpy_fault_t *fault)
 		ThpyRunUpdateStatus(&status);
 		*fault = status.fault;
 	}
+	else
+	{
+		*fault = THPY_FAULT_NONE;
+	}
 }
 
 /* ---------------------------------------------------------------------------
@@ -401,7 +404,8 @@ static void AppMgrTask(void *args)
     (void)args;
 
     Board_EnableBatVDiv(1);
-    Board_EEInit();
+    /** TODO: Make use of conditional compilation variable to disable EE. */
+//    Board_EEInit();
 
 #if(ENABLE_FLASH_BIT_CLEAR == 1)
     Board_FlashWrite(0);
@@ -520,6 +524,8 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
     appState.isOnPhaseActive = true;
     appState.isPaused        = false;
 
+    trice32(iD(3883), "dbg: APP-MGR : Therapy START mode=%d target=%d\n",
+            (int32_t)cfg->mode, (int32_t)req.targetPressure);
     return ThpyMgrRunTherapy(&req);
 }
 
@@ -529,6 +535,7 @@ int8_t AppMgrPauseTherapy(void)
     if(ret == APP_ERR_NONE)
     {
         appState.isPaused = true;
+        trice0(iD(4759), "dbg: APP-MGR : Therapy PAUSE\n");
     }
     return ret;
 }
@@ -539,6 +546,7 @@ int8_t AppMgrResumeTherapy(void)
     if(ret == APP_ERR_NONE)
     {
         appState.isPaused = false;
+        trice0(iD(6352), "dbg: APP-MGR : Therapy RESUME\n");
     }
     return ret;
 }
@@ -548,6 +556,7 @@ int8_t AppMgrStopTherapy(void)
     appState.hasOnOffPhases  = false;
     appState.isOnPhaseActive = false;
     appState.isPaused        = false;
+    trice0(iD(2647), "dbg: APP-MGR : Therapy STOP\n");
     return ThpyMgrStopTherapy();
 }
 
