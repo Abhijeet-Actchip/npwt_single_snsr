@@ -59,6 +59,14 @@
 		"Type": "trice32",
 		"Strg": "dbg: diag: APPMGR stack rem = %d \\n"
 	},
+	"2647": {
+		"Type": "trice0",
+		"Strg": "dbg: APP-MGR : Therapy STOP\\n"
+	},
+	"2773": {
+		"Type": "trice0",
+		"Strg": "dbg: display draw buffer malloc failed\\n"
+	},
 	"2916": {
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 2 State: %d\\n"
@@ -91,6 +99,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: Vac Pressure = %0.2f mmHg\\n"
 	},
+	"3164": {
+		"Type": "trice32",
+		"Strg": "dbg: APP-MGR : Therapy phase ON target=%d dur=%d\\n"
+	},
 	"3192": {
 		"Type": "trice",
 		"Strg": "msg:hello"
@@ -111,6 +123,10 @@
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Battery greater than cutOff voltage \\n"
 	},
+	"3798": {
+		"Type": "TRICE_S",
+		"Strg": "dbg: GUI-MGR : Key PRESSED %s\\n"
+	},
 	"3835": {
 		"Type": "trice32",
 		"Strg": "dbg: Value Read from Flash : %X\\n"
@@ -119,9 +135,17 @@
 		"Type": "trice32",
 		"Strg": "Battery voltage : %.3f V\\n"
 	},
+	"3883": {
+		"Type": "trice32",
+		"Strg": "dbg: APP-MGR : Therapy START mode=%d target=%d\\n"
+	},
 	"3951": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Flash flag update, uvCutOff state : %d\\n"
+	},
+	"3963": {
+		"Type": "trice32",
+		"Strg": "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\\n\\t Vac Pressure = %0.2f mmHg\\n\\t Error = %0.2f\\n"
 	},
 	"4000": {
 		"Type": "trice8",
@@ -139,6 +163,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: Value Read from Flash : %X\\n"
 	},
+	"4355": {
+		"Type": "trice32",
+		"Strg": "dbg: APP-MGR : Therapy phase OFF target=%d dur=%d\\n"
+	},
 	"4424": {
 		"Type": "trice0",
 		"Strg": "dbg: Boost Converter Enabled\\n"
@@ -150,6 +178,10 @@
 	"4744": {
 		"Type": "trice0",
 		"Strg": "dbg: Battery Divider Enabled\\n"
+	},
+	"4759": {
+		"Type": "trice0",
+		"Strg": "dbg: APP-MGR : Therapy PAUSE\\n"
 	},
 	"4770": {
 		"Type": "trice32",
@@ -238,6 +270,10 @@
 	"6338": {
 		"Type": "trice8",
 		"Strg": "dbg: Vacuum Motor Duty Cycle: %d\\n"
+	},
+	"6352": {
+		"Type": "trice0",
+		"Strg": "dbg: APP-MGR : Therapy RESUME\\n"
 	},
 	"6568": {
 		"Type": "trice0",

@@ -10,6 +10,7 @@
 #include "app_hal/app_hal_delay.h"
 #include "app_hal/app_hal_spi.h"
 #include "app_middlewares/lvgl/lvgl.h"
+#include "app_utils/trice/trice.h"
 
 #define LCD_H_RES               DISP_HOR_RES
 #define LCD_V_RES               DISP_VER_RES
@@ -107,8 +108,13 @@ int8_t lv_disp_st7789_init(void)
     DisplayReset(1);
     APPHAL_Delay(LCD_RESET_WAIT_MS);
 
-    /* Create the LVGL display object and the ST7789 display driver */
-    myDisp = lv_st7789_create(LCD_H_RES, LCD_V_RES, LV_LCD_FLAG_NONE,
+    /* Register LVGL tick and delay callbacks before driver init (which calls lv_delay_ms) */
+    lv_tick_set_cb(APPHAL_GetTick);
+    lv_delay_set_cb(APPHAL_Delay);
+
+    /* Create the LVGL display object with native portrait resolution (240x320);
+     * LV_DISPLAY_ROTATION_90 below swaps it to 320x240 landscape. */
+    myDisp = lv_st7789_create(LCD_V_RES, LCD_H_RES, LV_LCD_FLAG_NONE,
                               LcdSendCmd, LcdSendColor);
     if(myDisp == NULL)
     {
@@ -126,7 +132,7 @@ int8_t lv_disp_st7789_init(void)
     if(buf1 == NULL)
     {
     	/* TODO: Replace with TRICE logs */
-        LV_LOG_ERROR("display draw buffer malloc failed");
+        trice0(iD(2773), "dbg: display draw buffer malloc failed\n");
         return APP_ERR_NO_MEM;
     }
 

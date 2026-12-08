@@ -11,6 +11,9 @@
 #include "../app_utils/assert/app_assert.h"
 #include "../app_utils/trice/trice.h"
 
+/* Enable this to vie pressure regulation logs */
+#define ENABLE_DBG_LOGS				0
+
 
 /*!< Acceptable +/- error in Regulation */
 #define PRESSURE_TOLERANCE			5
@@ -65,8 +68,10 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 		/* Update dbg global variable */
 		vacPres = snsrData->vacuumPressure;
 
-		trice32(iD(7678), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\n\t Vac Pressure = %0.2f mmHg\n\t Error = %0.2f\n",
+#if (ENABLE_DBG_LOGS == 1)
+		trice32(iD(3963), "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\n\t Vac Pressure = %0.2f mmHg\n\t Error = %0.2f\n",
 				aFloat(setPressure), aFloat(snsrData->vacuumPressure), aFloat(err));
+#endif
 
 		if(!holdPress)
 		{

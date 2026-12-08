@@ -59,14 +59,14 @@ SECTIONS
     . = ALIGN(8);
   } > ROM
 
-  .ARM.extab (READONLY) :
+  .ARM.extab :
   {
     . = ALIGN(8);
     *(.ARM.extab* .gnu.linkonce.armextab.*)
     . = ALIGN(8);
   } > ROM
 
-  .ARM (READONLY) :
+  .ARM :
   {
     . = ALIGN(8);
     __exidx_start = .;
@@ -75,7 +75,7 @@ SECTIONS
     . = ALIGN(8);
   } > ROM
 
-  .preinit_array (READONLY) :
+  .preinit_array :
   {
     . = ALIGN(8);
     PROVIDE_HIDDEN (__preinit_array_start = .);
@@ -84,7 +84,7 @@ SECTIONS
     . = ALIGN(8);
   } > ROM
 
-  .init_array (READONLY) :
+  .init_array :
   {
     . = ALIGN(8);
     PROVIDE_HIDDEN (__init_array_start = .);
@@ -94,7 +94,7 @@ SECTIONS
     . = ALIGN(8);
   } > ROM
 
-  .fini_array (READONLY) :
+  .fini_array :
   {
     . = ALIGN(8);
     PROVIDE_HIDDEN (__fini_array_start = .);
@@ -104,7 +104,7 @@ SECTIONS
     . = ALIGN(8);
   } > ROM
 
-  .copy.table (READONLY) :
+  .copy.table :
   {
     . = ALIGN(8);
     __copy_table_start__ = .;
@@ -114,7 +114,7 @@ SECTIONS
     __copy_table_end__ = .;
   } > ROM
 
-  .zero.table (READONLY) :
+  .zero.table :
   {
     . = ALIGN(8);
     __zero_table_start__ = .;

@@ -17,18 +17,20 @@
 #define GUI_REFRESH_DEL_MS			10
 #define GUI_TICK_DEL_MS				10
 /* Adjust if switches are active-high on hardware */
-#define KEYPAD_SW_ACTIVE_STATE		false
+#define KEYPAD_SW_ACTIVE_STATE		(SW_POL_ACTIVE_HIGH == 1)
 
 typedef struct
 {
 	ui_platform_mutex_t lock;
 	volatile bool isReady;
+	volatile bool isKeyPressed;
 } gui_state_t;
 
 typedef struct
 {
 	bool (*readFn)(void);
 	uint32_t lvKey;
+	const char *name;
 } keypad_map_t;
 
 static ui_platform_task_t uiTaskHandle  = NULL;
@@ -36,11 +38,11 @@ static ui_platform_task_t tickTaskHandle = NULL;
 static gui_state_t state = { 0 };
 
 static const keypad_map_t keypadMap[] = {
-	{ Board_ReadSwUP,    LV_KEY_UP    },
-	{ Board_ReadSwDOWN,  LV_KEY_DOWN  },
-	{ Board_ReadSwENTER, LV_KEY_ENTER },
-	{ Board_ReadSwRIGHT, LV_KEY_RIGHT },
-	{ Board_ReadSwLEFT,  LV_KEY_LEFT  },
+	{ Board_ReadSwUP,    LV_KEY_UP,    "UP"    },
+	{ Board_ReadSwDOWN,  LV_KEY_DOWN,  "DOWN"  },
+	{ Board_ReadSwENTER, LV_KEY_ENTER, "ENTER" },
+	{ Board_ReadSwRIGHT, LV_KEY_RIGHT, "RIGHT" },
+	{ Board_ReadSwLEFT,  LV_KEY_LEFT,  "LEFT"  },
 };
 
 static void KeypadReadCb(lv_indev_t *indev, lv_indev_data_t *data)
@@ -52,15 +54,21 @@ static void KeypadReadCb(lv_indev_t *indev, lv_indev_data_t *data)
 	{
 		if(keypadMap[i].readFn() == KEYPAD_SW_ACTIVE_STATE)
 		{
+			if(!state.isKeyPressed || (lastKey != keypadMap[i].lvKey))
+			{
+				TRICE_S(id(3798), "dbg: GUI-MGR : Key PRESSED %s\n", keypadMap[i].name);
+			}
 			lastKey = keypadMap[i].lvKey;
 			data->key = lastKey;
 			data->state = LV_INDEV_STATE_PRESSED;
+			state.isKeyPressed = true;
 			return;
 		}
 	}
 
 	data->key = lastKey;
 	data->state = LV_INDEV_STATE_RELEASED;
+	state.isKeyPressed = false;
 }
 
 static void GuiTickTask(void *args)
@@ -140,6 +148,11 @@ int8_t GuiMgrInit(void)
 bool GuiMgrIsReady(void)
 {
 	return state.isReady;
+}
+
+bool GuiMgrIsKeyPressed(void)
+{
+	return state.isKeyPressed;
 }
 
 void GuiAcquireLock(void)
