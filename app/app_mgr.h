@@ -17,7 +17,8 @@ int8_t AppMgrInit(void);
 /*
  * Starts therapy from the UI config.
  * Builds thpy_req_t from cfg, calls ThpyMgrRunTherapy().
- * Returns APP_ERR_NONE on success, or a negative error code.
+ * Returns APP_ERR_NONE on success, APP_ERR_LOW_BAT if battery voltage is
+ * at or below threshold, or another negative error code.
  */
 int8_t AppMgrStartTherapy(const thpy_config_t *cfg);
 

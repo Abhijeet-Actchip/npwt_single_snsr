@@ -39,6 +39,8 @@ LV_FONT_DECLARE(mono_16);
 #define CFG_ACTION_H_PX             38
 #define CFG_ACTION_Y_PX             190
 
+#define LOW_BAT_WARN_DURATION_MS    4500U
+
 typedef enum
 {
     CFG_ITEM_PRESSURE = 0,
@@ -56,6 +58,8 @@ typedef struct
     lv_obj_t *screenHandle;
     lv_obj_t *itemObjs[CFG_MAX_ITEMS];
     lv_obj_t *itemLabels[CFG_MAX_ITEMS];
+    lv_timer_t *lowBatTimer;
+    thpy_config_t savedConfig;
     cfg_item_id_t items[CFG_MAX_ITEMS];
     uint8_t itemCount;
 } thpy_config_components_t;
@@ -205,6 +209,59 @@ static void AdjustItemValue(uint8_t idx, int8_t dir)
     }
 }
 
+static void PopulateConfigContent(void);
+
+static void LowBatRestoreTimerCb(lv_timer_t *timer)
+{
+    (void)timer;
+    cfgUi.lowBatTimer = NULL;
+
+    if(cfgUi.screenHandle != NULL)
+    {
+        thpyConfig = cfgUi.savedConfig;
+        PopulateConfigContent();
+    }
+}
+
+static void SwitchToLowBatWarningAsync(void *userData)
+{
+    (void)userData;
+
+    if((cfgUi.screenHandle == NULL) || (cfgUi.lowBatTimer != NULL))
+    {
+        return;
+    }
+
+    /* Snapshot user-configured parameters before clearing the screen. */
+    cfgUi.savedConfig = thpyConfig;
+
+    lv_group_t *grp = lv_group_get_default();
+    if(grp != NULL)
+    {
+        lv_group_remove_all_objs(grp);
+    }
+
+    lv_obj_clean(cfgUi.screenHandle);
+    cfgUi.itemCount = 0U;
+    UICreateHeader(cfgUi.screenHandle, ModeTitle(thpyConfig.mode));
+
+    lv_obj_t *titleLbl = lv_label_create(cfgUi.screenHandle);
+    lv_label_set_text(titleLbl, "LOW BATTERY");
+    lv_obj_set_style_text_font(titleLbl, &mono_16, LV_PART_MAIN);
+    lv_obj_set_style_text_color(titleLbl, lv_color_hex(0xC62828), LV_PART_MAIN);
+    lv_obj_align(titleLbl, LV_ALIGN_CENTER, 0, -10);
+
+    lv_obj_t *msgLbl = lv_label_create(cfgUi.screenHandle);
+    lv_label_set_text(msgLbl, "Battery voltage is low.\nCharge to start therapy.");
+    lv_obj_set_style_text_font(msgLbl, &mono_16, LV_PART_MAIN);
+    lv_obj_set_style_text_color(msgLbl, lv_color_hex(0x1A1A1A), LV_PART_MAIN);
+    lv_obj_set_style_text_align(msgLbl, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(msgLbl, LV_ALIGN_CENTER, 0, 28);
+
+    cfgUi.lowBatTimer = lv_timer_create(LowBatRestoreTimerCb, LOW_BAT_WARN_DURATION_MS, NULL);
+    lv_timer_set_repeat_count(cfgUi.lowBatTimer, 1);
+}
+
 static void ItemClickCb(lv_event_t *e)
 {
     uint8_t idx = (uint8_t)(uintptr_t)lv_event_get_user_data(e);
@@ -216,6 +273,11 @@ static void ItemClickCb(lv_event_t *e)
         if(ret == APP_ERR_NONE)
         {
             UISelectScreen(UI_THPY_RUN_SCREEN);
+        }
+        else if(ret == APP_ERR_LOW_BAT)
+        {
+            trice0(iD(0), "dbg: UI : Start blocked - low battery\n");
+            lv_async_call(SwitchToLowBatWarningAsync, NULL);
         }
         else
         {
@@ -368,18 +430,18 @@ static void AddActionButton(cfg_item_id_t id, int16_t x, uint32_t focusColorHex)
     RefreshItemText(idx);
 }
 
-void ShowThpyConfigScreen(void)
+static void PopulateConfigContent(void)
 {
-    CreateScreen();
-    lv_obj_t *scr = GetActiveScreenHandle();
-    cfgUi.screenHandle = scr;
-    cfgUi.itemCount    = 0U;
+    lv_obj_t *scr = cfgUi.screenHandle;
+    lv_group_t *grp = lv_group_get_default();
 
-    thpyConfig.mode = ThpySelectGetSelectedMode();
-    if(thpyConfig.mode == THPY_SEL_CYCLIC)
+    if(grp != NULL)
     {
-        thpyConfig.minPressureMmHg = 0;
+        lv_group_remove_all_objs(grp);
     }
+
+    lv_obj_clean(scr);
+    cfgUi.itemCount = 0U;
 
     UICreateHeader(scr, ModeTitle(thpyConfig.mode));
 
@@ -405,15 +467,37 @@ void ShowThpyConfigScreen(void)
     AddActionButton(CFG_ITEM_START, 28,  0x1E8E3E);
     AddActionButton(CFG_ITEM_BACK,  176, 0x005A9C);
 
-    lv_group_t *grp = lv_group_get_default();
     if(grp != NULL)
     {
         lv_group_focus_obj(cfgUi.itemObjs[0]);
     }
 }
 
+void ShowThpyConfigScreen(void)
+{
+    CreateScreen();
+    cfgUi.screenHandle = GetActiveScreenHandle();
+    cfgUi.lowBatTimer  = NULL;
+
+    thpyConfig.mode = ThpySelectGetSelectedMode();
+    if(thpyConfig.mode == THPY_SEL_CYCLIC)
+    {
+        thpyConfig.minPressureMmHg = 0;
+    }
+
+    PopulateConfigContent();
+}
+
 void ClearThpyConfigStateVar(void)
 {
+    lv_async_call_cancel(SwitchToLowBatWarningAsync, NULL);
+
+    if(cfgUi.lowBatTimer != NULL)
+    {
+        lv_timer_delete(cfgUi.lowBatTimer);
+        cfgUi.lowBatTimer = NULL;
+    }
+
     lv_group_t *grp = lv_group_get_default();
     if(grp != NULL)
     {

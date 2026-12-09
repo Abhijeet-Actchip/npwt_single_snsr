@@ -19,6 +19,8 @@
 #define SIM_LEAK_DET_TIME_S         30U
 #define SIM_LEAK_CYCLE_MS           60000U  /* 60 s repeating cycle */
 #define SIM_LEAK_START_MS           25000U  /* 0..25 s normal, 25..60 s (35 s) at 0 mmHg */
+#define SIM_BAT_VOLTAGE_THRESH      9.2f
+#define SIM_BAT_DEFAULT_VOLTAGE_V   12.0f
 
 /* ---------------------------------------------------------------------------
  * Simulated ThpyMgr state
@@ -54,6 +56,7 @@ typedef struct
 
 static sim_thpy_state_t simThpy = { 0 };
 static sim_app_state_t  simApp  = { 0 };
+static float simBatVoltageV = SIM_BAT_DEFAULT_VOLTAGE_V;
 
 /* ---------------------------------------------------------------------------
  * ThpyMgr API (Simulator)
@@ -198,6 +201,11 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
     if(cfg == NULL)
     {
         return APP_ERR_INV_ARG;
+    }
+
+    if(simBatVoltageV <= SIM_BAT_VOLTAGE_THRESH)
+    {
+        return APP_ERR_LOW_BAT;
     }
 
     thpy_req_t req = { 0 };
@@ -387,7 +395,8 @@ static void SimUpdateBattery(void)
     if(tickCount == 0U)
     {
         uint8_t levelIdx = (uint8_t)(stepIdx % (sizeof(simBatLevelsV) / sizeof(simBatLevelsV[0])));
-        UIUpdateBattery(simBatLevelsV[levelIdx], simChrgStates[stepIdx]);
+        simBatVoltageV = simBatLevelsV[levelIdx];
+        UIUpdateBattery(simBatVoltageV, simChrgStates[stepIdx]);
         stepIdx = (uint8_t)((stepIdx + 1U) % (sizeof(simChrgStates) / sizeof(simChrgStates[0])));
     }
 
