@@ -489,44 +489,57 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
     /* All modes use continuous algo. AppMgr handles ON/OFF for CYCLIC/VARIABLE. */
     req.type = THPY_TYPE_CONTINUOUS;
 
+    bool         hasOnOffPhases = false;
+    int16_t      minPressMmHg   = 0;
+    uint16_t     offTimeSec     = 0U;
+
     switch(cfg->mode)
     {
         case THPY_SEL_CONTINUOUS:
             req.targetPressure = (float)cfg->pressureMmHg;
             req.hasTherapyTime = false;
             req.therapyTimeS   = -1;
-            appState.hasOnOffPhases  = false;
             break;
 
         case THPY_SEL_CYCLIC:
             req.targetPressure = (float)cfg->maxPressureMmHg;
             req.hasTherapyTime = true;
             req.therapyTimeS   = (int32_t)cfg->onTimeSec;
-            appState.hasOnOffPhases  = true;
-            appState.minPressureMmHg = 0;
-            appState.offTimeSec      = cfg->offTimeSec;
+            hasOnOffPhases     = true;
+            minPressMmHg       = 0;
+            offTimeSec         = cfg->offTimeSec;
             break;
 
         case THPY_SEL_VARIABLE:
             req.targetPressure = (float)cfg->maxPressureMmHg;
             req.hasTherapyTime = true;
             req.therapyTimeS   = (int32_t)cfg->onTimeSec;
-            appState.hasOnOffPhases  = true;
-            appState.minPressureMmHg = cfg->minPressureMmHg;
-            appState.offTimeSec      = cfg->offTimeSec;
+            hasOnOffPhases     = true;
+            minPressMmHg       = cfg->minPressureMmHg;
+            offTimeSec         = cfg->offTimeSec;
             break;
 
         default:
             return APP_ERR_INV_ARG;
     }
 
-    appState.activeMode      = req.type;
-    appState.isOnPhaseActive = true;
-    appState.isPaused        = false;
+    /* Disable phase switching before starting so AppMgrTask cannot switch on stale status. */
+    appState.hasOnOffPhases = false;
 
     trice32(iD(3883), "dbg: APP-MGR : Therapy START mode=%d target=%d\n",
             (int32_t)cfg->mode, (int32_t)req.targetPressure);
-    return ThpyMgrRunTherapy(&req);
+    int8_t ret = ThpyMgrRunTherapy(&req);
+    if(ret == APP_ERR_NONE)
+    {
+        appState.activeMode      = req.type;
+        appState.hasOnOffPhases  = hasOnOffPhases;
+        appState.minPressureMmHg = minPressMmHg;
+        appState.offTimeSec      = offTimeSec;
+        appState.isOnPhaseActive = true;
+        appState.isPaused        = false;
+    }
+
+    return ret;
 }
 
 int8_t AppMgrPauseTherapy(void)

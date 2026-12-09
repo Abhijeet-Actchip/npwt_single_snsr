@@ -89,6 +89,11 @@ static void FormatTime(uint16_t sec, char *buf, size_t len)
     snprintf(buf, len, "%02u:%02u", (unsigned)m, (unsigned)s);
 }
 
+static int DisplayVacuumMmHg(int16_t pressureMmHg)
+{
+    return (pressureMmHg >= 0) ? 0 : (int)(-pressureMmHg);
+}
+
 static void RefreshItemText(uint8_t idx)
 {
     char buf[40];
@@ -97,11 +102,11 @@ static void RefreshItemText(uint8_t idx)
     switch(cfgUi.items[idx])
     {
         case CFG_ITEM_PRESSURE:
-            snprintf(buf, sizeof(buf), "Pressure    : %d mmHg", (int)thpyConfig.pressureMmHg);
+            snprintf(buf, sizeof(buf), "Pressure    : %d mmHg", DisplayVacuumMmHg(thpyConfig.pressureMmHg));
             break;
 
         case CFG_ITEM_MAX_PRESS:
-            snprintf(buf, sizeof(buf), "Max Press   : %d mmHg", (int)thpyConfig.maxPressureMmHg);
+            snprintf(buf, sizeof(buf), "Max Press   : %d mmHg", DisplayVacuumMmHg(thpyConfig.maxPressureMmHg));
             break;
 
         case CFG_ITEM_MIN_PRESS_FIXED:
@@ -109,7 +114,7 @@ static void RefreshItemText(uint8_t idx)
             break;
 
         case CFG_ITEM_MIN_PRESS:
-            snprintf(buf, sizeof(buf), "Min Press   : %d mmHg", (int)thpyConfig.minPressureMmHg);
+            snprintf(buf, sizeof(buf), "Min Press   : %d mmHg", DisplayVacuumMmHg(thpyConfig.minPressureMmHg));
             break;
 
         case CFG_ITEM_ON_TIME:
