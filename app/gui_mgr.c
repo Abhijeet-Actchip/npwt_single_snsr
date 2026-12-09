@@ -42,8 +42,8 @@ static const keypad_map_t keypadMap[] = {
 	{ Board_ReadSwUP,    LV_KEY_UP,    "UP"    },
 	{ Board_ReadSwDOWN,  LV_KEY_DOWN,  "DOWN"  },
 	{ Board_ReadSwENTER, LV_KEY_ENTER, "ENTER" },
-	{ Board_ReadSwRIGHT, LV_KEY_RIGHT, "RIGHT" },
-	{ Board_ReadSwLEFT,  LV_KEY_LEFT,  "LEFT"  },
+	{ Board_ReadSwPLUS,  LV_KEY_RIGHT, "PLUS"  },
+	{ Board_ReadSwMINUS, LV_KEY_LEFT,  "MINUS" },
 };
 
 /* Poll switches with per-key debounce; reject multi-key presses (>1 active). */

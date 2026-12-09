@@ -18,8 +18,8 @@ extern "C" {
 bool Board_ReadSwUP(void);
 bool Board_ReadSwDOWN(void);
 bool Board_ReadSwENTER(void);
-bool Board_ReadSwRIGHT(void);
-bool Board_ReadSwLEFT(void);
+bool Board_ReadSwPLUS(void);
+bool Board_ReadSwMINUS(void);
 
 /* No-op hardware control stubs. */
 int8_t Board_InitPeripherals(void);

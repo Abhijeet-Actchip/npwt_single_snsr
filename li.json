@@ -15,6 +15,10 @@
 		"File": "screenhandler.c",
 		"Line": 216
 	},
+	"1439": {
+		"File": "testsuite.c",
+		"Line": 144
+	},
 	"1487": {
 		"File": "testsuite.c",
 		"Line": 413
@@ -139,9 +143,17 @@
 		"File": "testsuite.c",
 		"Line": 242
 	},
+	"3712": {
+		"File": "testsuite.c",
+		"Line": 142
+	},
 	"3714": {
 		"File": "app_mgr.c",
 		"Line": 135
+	},
+	"3761": {
+		"File": "testsuite.c",
+		"Line": 145
 	},
 	"3798": {
 		"File": "gui_mgr.c",
@@ -219,6 +231,10 @@
 		"File": "gui_mgr.c",
 		"Line": 212
 	},
+	"4811": {
+		"File": "testsuite.c",
+		"Line": 143
+	},
 	"4918": {
 		"File": "triceDefaultConfig.h",
 		"Line": 509
@@ -253,15 +269,15 @@
 	},
 	"5202": {
 		"File": "thpy_run_screen.c",
-		"Line": 224
+		"Line": 225
 	},
 	"5203": {
 		"File": "thpy_run_screen.c",
-		"Line": 237
+		"Line": 238
 	},
 	"5204": {
 		"File": "thpy_run_screen.c",
-		"Line": 252
+		"Line": 253
 	},
 	"5326": {
 		"File": "app_mgr.c",
@@ -314,6 +330,10 @@
 	"6568": {
 		"File": "testsuite.c",
 		"Line": 300
+	},
+	"6904": {
+		"File": "testsuite.c",
+		"Line": 146
 	},
 	"7020": {
 		"File": "diag_svc.c",

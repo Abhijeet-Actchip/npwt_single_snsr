@@ -129,21 +129,21 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 	static void TestThread(void *args)
 	{
-		bool di1, di2, di3, di4, di5;
+		bool swUp, swEnter, swPlus, swDown, swMinus;
 
 		while(1)
 		{
-			di1 = Board_ReadSwUP();
-			di2 = Board_ReadSwENTER();
-			di3 = Board_ReadSwRIGHT();
-			di4 = Board_ReadSwDOWN();
-			di5 = Board_ReadSwLEFT();
+			swUp    = Board_ReadSwUP();
+			swEnter = Board_ReadSwENTER();
+			swPlus  = Board_ReadSwPLUS();
+			swDown  = Board_ReadSwDOWN();
+			swMinus = Board_ReadSwMINUS();
 
-			trice8(iD(6309), "dbg: Switch DI1 State: %d\n", di1);
-			trice8(iD(1672), "dbg: Switch DI2 State: %d\n", di2);
-			trice8(iD(2983), "dbg: Switch DI3 State: %d\n", di3);
-			trice8(iD(2984), "dbg: Switch DI4 State: %d\n", di4);
-			trice8(iD(2985), "dbg: Switch DI5 State: %d\n", di5);
+			trice8(iD(3712), "dbg: Switch UP State: %d\n", swUp);
+			trice8(iD(4811), "dbg: Switch ENTER State: %d\n", swEnter);
+			trice8(iD(1439), "dbg: Switch PLUS State: %d\n", swPlus);
+			trice8(iD(3761), "dbg: Switch DOWN State: %d\n", swDown);
+			trice8(iD(6904), "dbg: Switch MINUS State: %d\n", swMinus);
 
 			APPHAL_Delay(3000);
 		}
@@ -202,9 +202,9 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 		{
 			di1 = Board_ReadSwUP();
 			di2 = Board_ReadSwENTER();
-			di3 = Board_ReadSwRIGHT();
+			di3 = Board_ReadSwPLUS();
 			di4 = Board_ReadSwDOWN();
-			di5 = Board_ReadSwLEFT();
+			di5 = Board_ReadSwMINUS();
 			chrgSts = Board_GetBatChrgSts();
 			doneSts = Board_GetBatDoneSts();
 
@@ -573,8 +573,8 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 			{ "UP",    Board_ReadSwUP,    NULL, false },
 			{ "DOWN",  Board_ReadSwDOWN,  NULL, false },
 			{ "ENTER", Board_ReadSwENTER, NULL, false },
-			{ "LEFT",  Board_ReadSwLEFT,  NULL, false },
-			{ "RIGHT", Board_ReadSwRIGHT, NULL, false },
+			{ "MINUS", Board_ReadSwMINUS, NULL, false },
+			{ "PLUS",  Board_ReadSwPLUS,  NULL, false },
 		};
 		const size_t btnCount = sizeof(buttons) / sizeof(buttons[0]);
 

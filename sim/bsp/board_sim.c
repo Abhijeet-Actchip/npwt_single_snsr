@@ -51,12 +51,12 @@ bool Board_ReadSwENTER(void)
     return ReadSw(SDL_SCANCODE_RETURN);
 }
 
-bool Board_ReadSwRIGHT(void)
+bool Board_ReadSwPLUS(void)
 {
     return ReadSw(SDL_SCANCODE_RIGHT);
 }
 
-bool Board_ReadSwLEFT(void)
+bool Board_ReadSwMINUS(void)
 {
     return ReadSw(SDL_SCANCODE_LEFT);
 }
