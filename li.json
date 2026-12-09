@@ -5,7 +5,7 @@
 	},
 	"1183": {
 		"File": "app_mgr.c",
-		"Line": 167
+		"Line": 168
 	},
 	"1246": {
 		"File": "testsuite.c",
@@ -13,7 +13,7 @@
 	},
 	"1311": {
 		"File": "screenhandler.c",
-		"Line": 188
+		"Line": 216
 	},
 	"1487": {
 		"File": "testsuite.c",
@@ -25,7 +25,7 @@
 	},
 	"1609": {
 		"File": "screenhandler.c",
-		"Line": 194
+		"Line": 222
 	},
 	"1672": {
 		"File": "testsuite.c",
@@ -55,25 +55,33 @@
 		"File": "triceDefaultConfig.h",
 		"Line": 493
 	},
+	"2256": {
+		"File": "testsuite.c",
+		"Line": 496
+	},
 	"2337": {
 		"File": "app_mgr.c",
-		"Line": 118
+		"Line": 119
 	},
 	"2398": {
 		"File": "gui_mgr.c",
-		"Line": 181
+		"Line": 218
+	},
+	"2521": {
+		"File": "app_mgr.c",
+		"Line": 398
 	},
 	"2570": {
 		"File": "app_mgr.c",
-		"Line": 568
+		"Line": 629
 	},
 	"2647": {
 		"File": "app_mgr.c",
-		"Line": 559
+		"Line": 620
 	},
 	"2654": {
 		"File": "screenhandler.c",
-		"Line": 200
+		"Line": 228
 	},
 	"2773": {
 		"File": "lv_port_st7789.c",
@@ -113,7 +121,7 @@
 	},
 	"3164": {
 		"File": "app_mgr.c",
-		"Line": 312
+		"Line": 313
 	},
 	"3192": {
 		"File": "triceDefaultConfig.h",
@@ -133,11 +141,11 @@
 	},
 	"3714": {
 		"File": "app_mgr.c",
-		"Line": 134
+		"Line": 135
 	},
 	"3798": {
 		"File": "gui_mgr.c",
-		"Line": 59
+		"Line": 97
 	},
 	"3835": {
 		"File": "testsuite.c",
@@ -145,19 +153,19 @@
 	},
 	"3843": {
 		"File": "testsuite.c",
-		"Line": 455
+		"Line": 495
 	},
 	"3883": {
 		"File": "app_mgr.c",
-		"Line": 527
+		"Line": 577
 	},
 	"3936": {
 		"File": "screenhandler.c",
-		"Line": 206
+		"Line": 234
 	},
 	"3951": {
 		"File": "app_mgr.c",
-		"Line": 446
+		"Line": 494
 	},
 	"3963": {
 		"File": "press_regulator.c",
@@ -179,9 +187,13 @@
 		"File": "testsuite.c",
 		"Line": 427
 	},
+	"4252": {
+		"File": "testsuite.c",
+		"Line": 497
+	},
 	"4355": {
 		"File": "app_mgr.c",
-		"Line": 297
+		"Line": 298
 	},
 	"4424": {
 		"File": "testsuite.c",
@@ -191,17 +203,21 @@
 		"File": "app_assert.h",
 		"Line": 21
 	},
+	"4631": {
+		"File": "testsuite.c",
+		"Line": 470
+	},
 	"4744": {
 		"File": "testsuite.c",
 		"Line": 49
 	},
 	"4759": {
 		"File": "app_mgr.c",
-		"Line": 538
+		"Line": 599
 	},
 	"4770": {
 		"File": "gui_mgr.c",
-		"Line": 175
+		"Line": 212
 	},
 	"4918": {
 		"File": "triceDefaultConfig.h",
@@ -209,7 +225,7 @@
 	},
 	"4944": {
 		"File": "app_mgr.c",
-		"Line": 95
+		"Line": 96
 	},
 	"5017": {
 		"File": "testsuite.c",
@@ -221,7 +237,7 @@
 	},
 	"5102": {
 		"File": "thpy_mgr.c",
-		"Line": 272
+		"Line": 274
 	},
 	"5104": {
 		"File": "testsuite.c",
@@ -233,23 +249,23 @@
 	},
 	"5201": {
 		"File": "thpy_config_screen.c",
-		"Line": 217
+		"Line": 222
 	},
 	"5202": {
 		"File": "thpy_run_screen.c",
-		"Line": 129
+		"Line": 224
 	},
 	"5203": {
 		"File": "thpy_run_screen.c",
-		"Line": 142
+		"Line": 237
 	},
 	"5204": {
 		"File": "thpy_run_screen.c",
-		"Line": 157
+		"Line": 252
 	},
 	"5326": {
 		"File": "app_mgr.c",
-		"Line": 102
+		"Line": 103
 	},
 	"5694": {
 		"File": "testsuite.c",
@@ -273,7 +289,7 @@
 	},
 	"6275": {
 		"File": "app_mgr.c",
-		"Line": 127
+		"Line": 128
 	},
 	"6309": {
 		"File": "testsuite.c",
@@ -289,7 +305,11 @@
 	},
 	"6352": {
 		"File": "app_mgr.c",
-		"Line": 549
+		"Line": 610
+	},
+	"6472": {
+		"File": "app_mgr.c",
+		"Line": 402
 	},
 	"6568": {
 		"File": "testsuite.c",
@@ -309,7 +329,7 @@
 	},
 	"7339": {
 		"File": "testsuite.c",
-		"Line": 447
+		"Line": 485
 	},
 	"7412": {
 		"File": "diag_svc.c",
@@ -329,7 +349,7 @@
 	},
 	"7697": {
 		"File": "app_mgr.c",
-		"Line": 177
+		"Line": 178
 	},
 	"7868": {
 		"File": "app_assert.h",

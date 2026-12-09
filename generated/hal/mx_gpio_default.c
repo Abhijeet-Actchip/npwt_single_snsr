@@ -86,16 +86,15 @@ system_status_t mx_gpio_default_init(void)
     PB0   ---------> DISPLAY_CS
     PB1   ---------> DISPLAY_RESET
     PB2   ---------> DISPLAY_RS
-    PB9   ---------> DONE_STS
     PB10  ---------> DISPLAY_PWR_EN
     */
-  /* Configure PB0, PB1, PB2, PB9, PB10 GPIO pins in output mode */
+  /* Configure PB0, PB1, PB2, PB10 GPIO pins in output mode */
   gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
   gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
   gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
   gpio_config.init_state      = HAL_GPIO_PIN_RESET;
-  if (HAL_GPIO_Init(HAL_GPIOB, DISPLAY_CS_PIN | DISPLAY_RESET_PIN | DISPLAY_RS_PIN | DONE_STS_PIN | DISPLAY_PWR_EN_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOB, DISPLAY_CS_PIN | DISPLAY_RESET_PIN | DISPLAY_RS_PIN | DISPLAY_PWR_EN_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
@@ -106,12 +105,13 @@ system_status_t mx_gpio_default_init(void)
     PB5   ---------> DI_3
     PB7   ---------> DI_1
     PB8   ---------> CHRG_STS
+    PB9   ---------> DONE_STS
     PB15  ---------> DI_5
     */
-  /* Configure PB4, PB5, PB7, PB8, PB15 GPIO pins in input mode */
+  /* Configure PB4, PB5, PB7, PB8, PB9, PB15 GPIO pins in input mode */
   gpio_config.mode            = HAL_GPIO_MODE_INPUT;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
-  if (HAL_GPIO_Init(HAL_GPIOB, DI_4_PIN | DI_3_PIN | DI_1_PIN | CHRG_STS_PIN | DI_5_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOB, DI_4_PIN | DI_3_PIN | DI_1_PIN | CHRG_STS_PIN | DONE_STS_PIN | DI_5_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }

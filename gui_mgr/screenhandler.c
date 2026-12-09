@@ -33,6 +33,8 @@ LV_FONT_DECLARE(mono_24);
 #define BAT_BAR_PAD_Y_PX            2
 #define BAT_LOW_LBL_X_PX            228
 #define BAT_LOW_LBL_Y_PX            11
+#define BAT_CHRG_LBL_X_PX           248
+#define BAT_CHRG_LBL_Y_PX           11
 
 #define BAT_MIN_VOLTAGE_V           9.2f
 #define BAT_MAX_VOLTAGE_V           12.0f
@@ -46,6 +48,7 @@ typedef struct
     lv_obj_t *batCap;
     lv_obj_t *batBars[BAT_BAR_COUNT];
     lv_obj_t *batLowLabel;
+    lv_obj_t *batChrgLabel;
 } ui_header_t;
 
 static screen_handle_t activeScreenHandles = { 0 };
@@ -53,9 +56,10 @@ static ui_screens_t activeScreen = UI_NO_SCREEN;
 static lv_style_t styleScreen;
 static ui_header_t activeHeader = { 0 };
 static float cachedBatVoltageV = BAT_DEFAULT_VOLTAGE_V;
+static bool cachedBatCharging = false;
 
 static void DeleteActiveScreen(void);
-static void ApplyBatteryToHeader(float batVoltageV);
+static void ApplyBatteryToHeader(float batVoltageV, bool isCharging);
 
 static void DeleteActiveScreen(void)
 {
@@ -69,7 +73,7 @@ static void DeleteActiveScreen(void)
     memset(&activeHeader, 0, sizeof(activeHeader));
 }
 
-static void ApplyBatteryToHeader(float batVoltageV)
+static void ApplyBatteryToHeader(float batVoltageV, bool isCharging)
 {
     if(activeHeader.batBody == NULL)
     {
@@ -80,19 +84,42 @@ static void ApplyBatteryToHeader(float batVoltageV)
     lv_color_t barColor = lv_color_hex(0x1E8E3E);
     lv_color_t frameColor = lv_color_hex(0x005A9C);
     bool isCriticalLow = (batVoltageV <= BAT_MIN_VOLTAGE_V);
+    float pct = ((batVoltageV - BAT_MIN_VOLTAGE_V) /
+                 (BAT_MAX_VOLTAGE_V - BAT_MIN_VOLTAGE_V)) * 100.0f;
 
-    if(isCriticalLow)
+    if(isCharging)
+    {
+        frameColor = lv_color_hex(0x1E8E3E);
+        if(pct >= 75.0f)
+        {
+            activeBars = 4U;
+        }
+        else if(pct >= 50.0f)
+        {
+            activeBars = 3U;
+        }
+        else if(pct >= 25.0f)
+        {
+            activeBars = 2U;
+        }
+        else
+        {
+            activeBars = 1U;
+        }
+
+        lv_obj_set_hidden(activeHeader.batLowLabel, true);
+        lv_obj_set_hidden(activeHeader.batChrgLabel, false);
+    }
+    else if(isCriticalLow)
     {
         activeBars = 1U;
         barColor   = lv_color_hex(0xC62828);
         frameColor = lv_color_hex(0xC62828);
         lv_obj_set_hidden(activeHeader.batLowLabel, false);
+        lv_obj_set_hidden(activeHeader.batChrgLabel, true);
     }
     else
     {
-        float pct = ((batVoltageV - BAT_MIN_VOLTAGE_V) /
-                     (BAT_MAX_VOLTAGE_V - BAT_MIN_VOLTAGE_V)) * 100.0f;
-
         if(pct >= 75.0f)
         {
             activeBars = 4U;
@@ -113,6 +140,7 @@ static void ApplyBatteryToHeader(float batVoltageV)
         }
 
         lv_obj_set_hidden(activeHeader.batLowLabel, true);
+        lv_obj_set_hidden(activeHeader.batChrgLabel, true);
     }
 
     lv_obj_set_style_border_color(activeHeader.batBody, frameColor, LV_PART_MAIN);
@@ -266,6 +294,13 @@ void UICreateHeader(lv_obj_t *scr, const char *title)
     lv_obj_set_pos(activeHeader.batLowLabel, BAT_LOW_LBL_X_PX, BAT_LOW_LBL_Y_PX);
     lv_obj_set_hidden(activeHeader.batLowLabel, true);
 
+    activeHeader.batChrgLabel = lv_label_create(scr);
+    lv_label_set_text(activeHeader.batChrgLabel, LV_SYMBOL_CHARGE);
+    lv_obj_set_style_text_font(activeHeader.batChrgLabel, &lv_font_montserrat_14, LV_PART_MAIN);
+    lv_obj_set_style_text_color(activeHeader.batChrgLabel, lv_color_hex(0x1E8E3E), LV_PART_MAIN);
+    lv_obj_set_pos(activeHeader.batChrgLabel, BAT_CHRG_LBL_X_PX, BAT_CHRG_LBL_Y_PX);
+    lv_obj_set_hidden(activeHeader.batChrgLabel, true);
+
     activeHeader.batBody = lv_obj_create(scr);
     lv_obj_set_size(activeHeader.batBody, BAT_BODY_W_PX, BAT_BODY_H_PX);
     lv_obj_set_pos(activeHeader.batBody, BAT_BODY_X_PX, BAT_BODY_Y_PX);
@@ -302,13 +337,14 @@ void UICreateHeader(lv_obj_t *scr, const char *title)
         activeHeader.batBars[i] = bar;
     }
 
-    ApplyBatteryToHeader(cachedBatVoltageV);
+    ApplyBatteryToHeader(cachedBatVoltageV, cachedBatCharging);
 }
 
-void UIUpdateBattery(float batVoltageV)
+void UIUpdateBattery(float batVoltageV, bool isCharging)
 {
     GuiAcquireLock();
     cachedBatVoltageV = batVoltageV;
-    ApplyBatteryToHeader(cachedBatVoltageV);
+    cachedBatCharging = isCharging;
+    ApplyBatteryToHeader(cachedBatVoltageV, cachedBatCharging);
     GuiReleaseLock();
 }

@@ -438,10 +438,48 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 #if(RUN_BATTERY_CHARGING_TEST == 1)
 
+#include "app/snsr_mgr.h"
+
+	static void RunChargerDecodeSelfTest(void)
+	{
+		typedef struct
+		{
+			bool chrgPin;
+			bool donePin;
+			bat_chrg_state_t expectedState;
+			bool expectedAdapterConn;
+		} chrg_test_vec_t;
+
+		static const chrg_test_vec_t vectors[] = {
+			{ true,  true,  BAT_CHRG_DISCONNECTED, false },
+			{ false, true,  BAT_CHRG_CHARGING,     true  },
+			{ true,  false, BAT_CHRG_DONE,         true  },
+			{ false, false, BAT_CHRG_FAULT,        true  },
+		};
+
+		for(uint32_t i = 0U; i < ARRAY_SIZE(vectors); i++)
+		{
+			bat_chrg_state_t actual = SnsrMgrDecodeBatChrgState(vectors[i].chrgPin,
+			                                                    vectors[i].donePin);
+			bool actualConn = (actual != BAT_CHRG_DISCONNECTED);
+
+			APP_ASSERT(actual == vectors[i].expectedState);
+			APP_ASSERT(actualConn == vectors[i].expectedAdapterConn);
+		}
+
+		trice(iD(4631), "dbg: BAT-TEST : Decoder truth-table self-test PASSED\n");
+	}
+
 	static void TestThread(void *args)
 	{
+		(void)args;
 		float batV = 0.0f;
-		bool chrgSts, doneSts;
+		bool chrgSts = false;
+		bool doneSts = false;
+		uint8_t isCharging = 0U;
+		bat_chrg_state_t chrgDetail = BAT_CHRG_DISCONNECTED;
+
+		RunChargerDecodeSelfTest();
 
 		Board_EnableBatVDiv(1);
 		trice(iD(7339), "dbg: Battery Divider Enable\n");
@@ -450,10 +488,14 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 		{
 			chrgSts = Board_GetBatChrgSts();
 			doneSts = Board_GetBatDoneSts();
+			SnsrMgrGetBatChrgDetail(&chrgDetail);
+			SnsrMgrGetBatChrgSts(&isCharging);
 			Board_GetBatV(&batV);
 
 			trice32(iD(3843), "Battery voltage : %.3f V\n", aFloat(batV));
-			trice32(iD(1586), "Battery Charging status : %d\n", ((!chrgSts) & doneSts));
+			trice8(iD(2256), "dbg: BAT-TEST : CHRG_STS=%d DONE_STS=%d\n", chrgSts, doneSts);
+			trice8(iD(4252), "dbg: BAT-TEST : State=%d AdapterConnected=%d\n",
+			       (uint8_t)chrgDetail, isCharging);
 
 			APPHAL_Delay(3000);
 		}

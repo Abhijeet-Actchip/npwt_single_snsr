@@ -12,6 +12,7 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <stdbool.h>
 #include "app_middlewares/lvgl/lvgl.h"
 #include "config/appconfig.h"
 
@@ -39,7 +40,7 @@ void CreateScreen(void);
 lv_obj_t *GetActiveScreenHandle(void);
 ui_screens_t GetActiveScreenId(void);
 void UICreateHeader(lv_obj_t *scr, const char *title);
-void UIUpdateBattery(float batVoltageV);
+void UIUpdateBattery(float batVoltageV, bool isCharging);
 
 #ifdef __cplusplus
 }
