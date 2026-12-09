@@ -7,12 +7,12 @@
  * behaves identically to hardware (arrow keys + Enter map 1:1 to the
  * 5-way switch).
  *
- * Note: KEYPAD_SW_ACTIVE_STATE in gui_mgr.c is defined as 'false' (active-low
- * switches on hardware). Therefore Board_ReadSwXX returns 'false' when the
- * corresponding PC key is pressed and 'true' when released.
+ * Note: KEYPAD_SW_ACTIVE_STATE in gui_mgr.c follows SW_POL_ACTIVE_HIGH in
+ * config/appconfig.h, so Board_ReadSwXX adapts to that polarity.
  */
 
 #include "board_sim.h"
+#include "config/appconfig.h"
 #include <SDL2/SDL.h>
 #include <stdint.h>
 
@@ -26,33 +26,39 @@ static bool IsKeyDown(SDL_Scancode sc)
     return (state != NULL) && (state[sc] != 0U);
 }
 
+static bool ReadSw(SDL_Scancode sc)
+{
+    bool pressed = IsKeyDown(sc);
+    return (SW_POL_ACTIVE_HIGH == 1) ? pressed : !pressed;
+}
+
 /* --------------------------------------------------------------------------
- * Keypad (active-low to match KEYPAD_SW_ACTIVE_STATE == false)
+ * Keypad (follows SW_POL_ACTIVE_HIGH)
  * -------------------------------------------------------------------------- */
 
 bool Board_ReadSwUP(void)
 {
-    return !IsKeyDown(SDL_SCANCODE_UP);
+    return ReadSw(SDL_SCANCODE_UP);
 }
 
 bool Board_ReadSwDOWN(void)
 {
-    return !IsKeyDown(SDL_SCANCODE_DOWN);
+    return ReadSw(SDL_SCANCODE_DOWN);
 }
 
 bool Board_ReadSwENTER(void)
 {
-    return !IsKeyDown(SDL_SCANCODE_RETURN);
+    return ReadSw(SDL_SCANCODE_RETURN);
 }
 
 bool Board_ReadSwRIGHT(void)
 {
-    return !IsKeyDown(SDL_SCANCODE_RIGHT);
+    return ReadSw(SDL_SCANCODE_RIGHT);
 }
 
 bool Board_ReadSwLEFT(void)
 {
-    return !IsKeyDown(SDL_SCANCODE_LEFT);
+    return ReadSw(SDL_SCANCODE_LEFT);
 }
 
 /* --------------------------------------------------------------------------

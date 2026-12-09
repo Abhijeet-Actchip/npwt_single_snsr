@@ -17,6 +17,7 @@
 #include <string.h>
 
 LV_FONT_DECLARE(mono_16);
+LV_FONT_DECLARE(mono_24);
 
 #define RUN_TIMER_PERIOD_MS         1000U
 #define RUN_BTN_W_PX                116
@@ -29,15 +30,25 @@ typedef struct
 {
     lv_obj_t *screenHandle;
     lv_obj_t *setPressLabel;
-    lv_obj_t *achPressLabel;
-    lv_obj_t *elapsedLabel;
+    lv_obj_t *setPressRow;
+    lv_obj_t *setPressMaxLabel;
+    lv_obj_t *setPressMinLabel;
+    lv_obj_t *achPressRow;
+    lv_obj_t *achPressValLabel;
+    lv_obj_t *elapsedRow;
+    lv_obj_t *elapsedPrefixLabel;
+    lv_obj_t *elapsedValLabel;
+    lv_obj_t *faultRow;
     lv_obj_t *faultLabel;
+    lv_obj_t *faultValLabel;
     lv_obj_t *pauseBtn;
     lv_obj_t *pauseLabel;
     lv_obj_t *stopBtn;
     lv_timer_t *elapsedTimer;
+    bool isOnPhase;
     bool isPaused;
     uint32_t elapsedSec;
+    int16_t activeSetpointMmHg;
     int16_t achievedPressureMmHg;
     thpy_fault_t fault;
     float leakPercent;
@@ -56,20 +67,72 @@ static const char *ModeName(thpy_sel_mode_t mode)
     }
 }
 
-static void FormatFaultText(thpy_fault_t fault, float leakPct, char *buf, size_t len)
+static void FormatFaultText(thpy_fault_t fault, float leakPct,
+                            char *labelBuf, size_t labelLen,
+                            char *valBuf, size_t valLen)
 {
     switch(fault)
     {
         case THPY_FAULT_PIPE_LEAKING:
-            snprintf(buf, len, "FAULT: PIPE LEAK : %d%%", (int)leakPct);
+            if(leakPct > 100.0f)
+            {
+                leakPct = 100.0f;
+            }
+            else if(leakPct < 0.0f)
+            {
+                leakPct = 0.0f;
+            }
+
+            snprintf(labelBuf, labelLen, "FAULT: PIPE LEAK : ");
+            snprintf(valBuf, valLen, "%d%%", (int)leakPct);
             break;
         case THPY_FAULT_PIPE_BLOCKING:
-            snprintf(buf, len, "FAULT: PIPE BLOCK");
+            snprintf(labelBuf, labelLen, "FAULT: PIPE BLOCK");
+            valBuf[0] = '\0';
             break;
         default:
-            buf[0] = '\0';
+            labelBuf[0] = '\0';
+            valBuf[0] = '\0';
             break;
     }
+}
+
+static int16_t DisplayVacuumMmHg(float pressureMmHg)
+{
+    return (pressureMmHg >= 0.0f) ? 0 : (int16_t)(-pressureMmHg);
+}
+
+static void ApplySetPressLabelStyle(lv_obj_t *lbl, bool isActive)
+{
+    lv_obj_set_style_text_font(lbl, isActive ? &mono_24 : &mono_16, LV_PART_MAIN);
+    lv_obj_set_style_text_color(lbl,
+                                lv_color_hex(isActive ? 0x005A9C : 0x1A1A1A),
+                                LV_PART_MAIN);
+}
+
+static bool IsPressureAchieved(int16_t achievedMmHg, int16_t setpointMmHg)
+{
+    int32_t diff = (int32_t)achievedMmHg - (int32_t)setpointMmHg;
+    if(diff < 0)
+    {
+        diff = -diff;
+    }
+
+    int32_t tol = (int32_t)setpointMmHg / 10;
+    return (diff <= tol);
+}
+
+static lv_obj_t *CreateMetricRow(lv_obj_t *parent, int32_t yPos)
+{
+    lv_obj_t *row = lv_obj_create(parent);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_size(row, HORIZONTAL_RES - 32, LV_SIZE_CONTENT);
+    lv_obj_set_pos(row, 16, yPos);
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(row, 2, LV_PART_MAIN);
+    return row;
 }
 
 static void RefreshDynamicLabels(void)
@@ -79,25 +142,57 @@ static void RefreshDynamicLabels(void)
 
     if(cfg->mode == THPY_SEL_CONTINUOUS)
     {
-        snprintf(buf, sizeof(buf), "Set Press   : %d mmHg", (int)cfg->pressureMmHg);
+        snprintf(buf, sizeof(buf), "Set Press (mmHg) : %d",
+                 (int)DisplayVacuumMmHg((float)cfg->pressureMmHg));
+        lv_label_set_text(runUi.setPressLabel, buf);
     }
     else
     {
-        snprintf(buf, sizeof(buf), "Set Press   : %d / %d mmHg",
-                 (int)cfg->maxPressureMmHg, (int)cfg->minPressureMmHg);
+        int16_t maxPress = DisplayVacuumMmHg((float)cfg->maxPressureMmHg);
+        int16_t minPress = (cfg->mode == THPY_SEL_CYCLIC)
+                           ? 0
+                           : DisplayVacuumMmHg((float)cfg->minPressureMmHg);
+
+        snprintf(buf, sizeof(buf), "%d", (int)maxPress);
+        lv_label_set_text(runUi.setPressMaxLabel, buf);
+        ApplySetPressLabelStyle(runUi.setPressMaxLabel, runUi.isOnPhase);
+
+        snprintf(buf, sizeof(buf), "%d", (int)minPress);
+        lv_label_set_text(runUi.setPressMinLabel, buf);
+        ApplySetPressLabelStyle(runUi.setPressMinLabel, !runUi.isOnPhase);
     }
-    lv_label_set_text(runUi.setPressLabel, buf);
 
-    snprintf(buf, sizeof(buf), "Achieved    : %d mmHg", (int)runUi.achievedPressureMmHg);
-    lv_label_set_text(runUi.achPressLabel, buf);
+    snprintf(buf, sizeof(buf), "%d", (int)runUi.achievedPressureMmHg);
+    lv_label_set_text(runUi.achPressValLabel, buf);
+    lv_obj_set_style_text_font(runUi.achPressValLabel, &mono_24, LV_PART_MAIN);
+    bool isAchieved = IsPressureAchieved(runUi.achievedPressureMmHg, runUi.activeSetpointMmHg);
+    lv_obj_set_style_text_color(runUi.achPressValLabel,
+                                lv_color_hex(isAchieved ? 0x1E8E3E : 0x005A9C),
+                                LV_PART_MAIN);
 
-    uint32_t mins = runUi.elapsedSec / 60U;
-    uint32_t secs = runUi.elapsedSec % 60U;
-    snprintf(buf, sizeof(buf), "Elapsed     : %02u:%02u", (unsigned)mins, (unsigned)secs);
-    lv_label_set_text(runUi.elapsedLabel, buf);
+    uint32_t days = runUi.elapsedSec / 86400U;
+    lv_label_set_text(runUi.elapsedPrefixLabel, "Time : ");
+    if(days > 0U)
+    {
+        uint32_t hours = (runUi.elapsedSec % 86400U) / 3600U;
+        uint32_t mins  = (runUi.elapsedSec % 3600U) / 60U;
+        snprintf(buf, sizeof(buf), "%02ud:%02uh:%02um",
+                 (unsigned)days, (unsigned)hours, (unsigned)mins);
+    }
+    else
+    {
+        uint32_t hours = runUi.elapsedSec / 3600U;
+        uint32_t mins  = (runUi.elapsedSec % 3600U) / 60U;
+        uint32_t secs  = runUi.elapsedSec % 60U;
+        snprintf(buf, sizeof(buf), "%02u:%02u:%02u",
+                 (unsigned)hours, (unsigned)mins, (unsigned)secs);
+    }
+    lv_label_set_text(runUi.elapsedValLabel, buf);
 
-    FormatFaultText(runUi.fault, runUi.leakPercent, buf, sizeof(buf));
+    char valBuf[16];
+    FormatFaultText(runUi.fault, runUi.leakPercent, buf, sizeof(buf), valBuf, sizeof(valBuf));
     lv_label_set_text(runUi.faultLabel, buf);
+    lv_label_set_text(runUi.faultValLabel, valBuf);
     lv_label_set_text(runUi.pauseLabel, runUi.isPaused ? "RESUME" : "PAUSE");
 }
 
@@ -198,30 +293,73 @@ void ShowThpyRunScreen(void)
     lv_group_t *grp = lv_group_get_default();
 
     runUi.screenHandle         = scr;
+    runUi.isOnPhase            = true;
     runUi.isPaused             = false;
     runUi.elapsedSec           = 0U;
     runUi.achievedPressureMmHg = 0;
     runUi.fault                = THPY_FAULT_NONE;
     runUi.leakPercent          = 0.0f;
 
-    UICreateHeader(scr, ModeName(ThpyConfigGet()->mode));
+    const thpy_config_t *cfg = ThpyConfigGet();
+    runUi.activeSetpointMmHg = (cfg->mode == THPY_SEL_CONTINUOUS)
+                               ? DisplayVacuumMmHg((float)cfg->pressureMmHg)
+                               : DisplayVacuumMmHg((float)cfg->maxPressureMmHg);
+    UICreateHeader(scr, ModeName(cfg->mode));
 
-    runUi.setPressLabel = lv_label_create(scr);
-    lv_obj_set_style_text_font(runUi.setPressLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.setPressLabel, 16, 52);
+    if(cfg->mode == THPY_SEL_CONTINUOUS)
+    {
+        runUi.setPressLabel = lv_label_create(scr);
+        lv_obj_set_style_text_font(runUi.setPressLabel, &mono_16, LV_PART_MAIN);
+        lv_obj_set_pos(runUi.setPressLabel, 12, 52);
+    }
+    else
+    {
+        runUi.setPressRow = CreateMetricRow(scr, 48);
+        lv_obj_set_pos(runUi.setPressRow, 12, 48);
 
-    runUi.achPressLabel = lv_label_create(scr);
-    lv_obj_set_style_text_font(runUi.achPressLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.achPressLabel, 16, 82);
+        lv_obj_t *prefixLbl = lv_label_create(runUi.setPressRow);
+        lv_label_set_text(prefixLbl, "Set Press (mmHg) : ");
+        lv_obj_set_style_text_font(prefixLbl, &mono_16, LV_PART_MAIN);
 
-    runUi.elapsedLabel = lv_label_create(scr);
-    lv_obj_set_style_text_font(runUi.elapsedLabel, &mono_16, LV_PART_MAIN);
-    lv_obj_set_pos(runUi.elapsedLabel, 16, 112);
+        runUi.setPressMaxLabel = lv_label_create(runUi.setPressRow);
 
-    runUi.faultLabel = lv_label_create(scr);
+        lv_obj_t *sepLbl = lv_label_create(runUi.setPressRow);
+        lv_label_set_text(sepLbl, " / ");
+        lv_obj_set_style_text_font(sepLbl, &mono_16, LV_PART_MAIN);
+
+        runUi.setPressMinLabel = lv_label_create(runUi.setPressRow);
+    }
+
+    runUi.achPressRow = CreateMetricRow(scr, 78);
+    lv_obj_set_pos(runUi.achPressRow, 12, 78);
+
+    lv_obj_t *achPrefixLbl = lv_label_create(runUi.achPressRow);
+    lv_label_set_text(achPrefixLbl, "Achieved (mmHg)  : ");
+    lv_obj_set_style_text_font(achPrefixLbl, &mono_16, LV_PART_MAIN);
+
+    runUi.achPressValLabel = lv_label_create(runUi.achPressRow);
+
+    runUi.elapsedRow = CreateMetricRow(scr, 108);
+    lv_obj_set_width(runUi.elapsedRow, LV_SIZE_CONTENT);
+    lv_obj_align(runUi.elapsedRow, LV_ALIGN_TOP_MID, 0, 108);
+
+    runUi.elapsedPrefixLabel = lv_label_create(runUi.elapsedRow);
+    lv_obj_set_style_text_font(runUi.elapsedPrefixLabel, &mono_16, LV_PART_MAIN);
+
+    runUi.elapsedValLabel = lv_label_create(runUi.elapsedRow);
+    lv_obj_set_style_text_font(runUi.elapsedValLabel, &mono_24, LV_PART_MAIN);
+    lv_obj_set_style_text_color(runUi.elapsedValLabel, lv_color_hex(0xD93025), LV_PART_MAIN);
+
+    runUi.faultRow = CreateMetricRow(scr, 138);
+    lv_obj_set_pos(runUi.faultRow, 12, 138);
+
+    runUi.faultLabel = lv_label_create(runUi.faultRow);
     lv_obj_set_style_text_font(runUi.faultLabel, &mono_16, LV_PART_MAIN);
     lv_obj_set_style_text_color(runUi.faultLabel, lv_color_hex(0xD93025), LV_PART_MAIN);
-    lv_obj_set_pos(runUi.faultLabel, 16, 142);
+
+    runUi.faultValLabel = lv_label_create(runUi.faultRow);
+    lv_obj_set_style_text_font(runUi.faultValLabel, &mono_24, LV_PART_MAIN);
+    lv_obj_set_style_text_color(runUi.faultValLabel, lv_color_hex(0xD93025), LV_PART_MAIN);
 
     runUi.pauseBtn = lv_button_create(scr);
     lv_obj_set_size(runUi.pauseBtn, RUN_BTN_W_PX, RUN_BTN_H_PX);
@@ -285,7 +423,35 @@ void ThpyRunUpdateStatus(const thpy_status_t *status)
     GuiAcquireLock();
     if(GetActiveScreenId() == UI_THPY_RUN_SCREEN)
     {
-        runUi.achievedPressureMmHg = (int16_t)status->vacuumPressure;
+        const thpy_config_t *cfg = ThpyConfigGet();
+        int16_t achieved = DisplayVacuumMmHg(status->vacuumPressure);
+        int16_t setpoint = DisplayVacuumMmHg(status->targetPressure);
+        if((setpoint > 0) && (achieved > setpoint))
+        {
+            achieved = setpoint;
+        }
+
+        /* Reset per-phase elapsed timer when CYCLIC / VARIABLE switches ON <-> OFF. */
+        if(status->type != THPY_TYPE_NONE)
+        {
+            runUi.activeSetpointMmHg = setpoint;
+
+            if(cfg->mode != THPY_SEL_CONTINUOUS)
+            {
+                bool onPhaseNow = (setpoint == DisplayVacuumMmHg((float)cfg->maxPressureMmHg));
+                if(onPhaseNow != runUi.isOnPhase)
+                {
+                    runUi.isOnPhase  = onPhaseNow;
+                    runUi.elapsedSec = 0U;
+                    if(runUi.elapsedTimer != NULL)
+                    {
+                        lv_timer_reset(runUi.elapsedTimer);
+                    }
+                }
+            }
+        }
+
+        runUi.achievedPressureMmHg = achieved;
         runUi.fault                = status->fault;
         runUi.leakPercent          = status->leakPercent;
         RefreshDynamicLabels();

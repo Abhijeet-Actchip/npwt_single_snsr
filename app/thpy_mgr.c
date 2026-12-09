@@ -197,6 +197,7 @@ int8_t ThpyMgrRunTherapy(const thpy_req_t *req)
     if(retVal == APP_ERR_NONE)
     {
         svcState.thpyObj.SetPressureSp(&svcState.thpyObj, req->targetPressure);
+        UpdateStatusthpyStatusshot();
     }
 
     ReleaseStateLock();
@@ -213,6 +214,7 @@ int8_t ThpyMgrStopTherapy(void)
     if(IsThpyInit(&svcState.thpyObj))
     {
         retVal = svcState.thpyObj.DeInit(&svcState.thpyObj);
+        UpdateStatusthpyStatusshot();
     }
 
     ReleaseStateLock();
