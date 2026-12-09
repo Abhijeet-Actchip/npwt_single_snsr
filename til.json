@@ -55,6 +55,10 @@
 		"Type": "trice",
 		"Strg": "msg:hello"
 	},
+	"2256": {
+		"Type": "trice8",
+		"Strg": "dbg: BAT-TEST : CHRG_STS=%d DONE_STS=%d\\n"
+	},
 	"2337": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : uvCutoff State : %d\\n"
@@ -62,6 +66,10 @@
 	"2398": {
 		"Type": "trice32",
 		"Strg": "dbg: diag: LV_TICK_TASK stack rem = %d \\n"
+	},
+	"2521": {
+		"Type": "trice",
+		"Strg": "dbg: APP-MGR : Charger Connected\\n"
 	},
 	"2570": {
 		"Type": "trice32",
@@ -179,6 +187,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: Value Read from Flash : %X\\n"
 	},
+	"4252": {
+		"Type": "trice8",
+		"Strg": "dbg: BAT-TEST : State=%d AdapterConnected=%d\\n"
+	},
 	"4355": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Therapy phase OFF target=%d dur=%d\\n"
@@ -190,6 +202,10 @@
 	"4544": {
 		"Type": "trice",
 		"Strg": "err::%u \\n"
+	},
+	"4631": {
+		"Type": "trice",
+		"Strg": "dbg: BAT-TEST : Decoder truth-table self-test PASSED\\n"
 	},
 	"4744": {
 		"Type": "trice0",
@@ -290,6 +306,10 @@
 	"6352": {
 		"Type": "trice0",
 		"Strg": "dbg: APP-MGR : Therapy RESUME\\n"
+	},
+	"6472": {
+		"Type": "trice",
+		"Strg": "dbg: APP-MGR : Charger Disconnected\\n"
 	},
 	"6568": {
 		"Type": "trice0",

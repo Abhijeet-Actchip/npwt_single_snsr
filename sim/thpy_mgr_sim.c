@@ -379,13 +379,16 @@ void ThpyMgrSimTick(uint32_t elapsedMs)
 static void SimUpdateBattery(void)
 {
     static const float simBatLevelsV[] = { 12.0f, 11.0f, 10.2f, 9.5f, 9.0f };
+    static const bool simChrgStates[]  = { false, false, false, false, false,
+                                           true,  true,  true,  true,  true };
     static uint8_t tickCount = 0U;
-    static uint8_t levelIdx = 0U;
+    static uint8_t stepIdx = 0U;
 
     if(tickCount == 0U)
     {
-        UIUpdateBattery(simBatLevelsV[levelIdx]);
-        levelIdx = (uint8_t)((levelIdx + 1U) % (sizeof(simBatLevelsV) / sizeof(simBatLevelsV[0])));
+        uint8_t levelIdx = (uint8_t)(stepIdx % (sizeof(simBatLevelsV) / sizeof(simBatLevelsV[0])));
+        UIUpdateBattery(simBatLevelsV[levelIdx], simChrgStates[stepIdx]);
+        stepIdx = (uint8_t)((stepIdx + 1U) % (sizeof(simChrgStates) / sizeof(simChrgStates[0])));
     }
 
     tickCount = (uint8_t)((tickCount + 1U) % 20U);

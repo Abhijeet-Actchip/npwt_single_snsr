@@ -142,9 +142,10 @@ static void RefreshDynamicLabels(void)
 
     if(cfg->mode == THPY_SEL_CONTINUOUS)
     {
-        snprintf(buf, sizeof(buf), "Set Press (mmHg) : %d",
+        snprintf(buf, sizeof(buf), "%d",
                  (int)DisplayVacuumMmHg((float)cfg->pressureMmHg));
         lv_label_set_text(runUi.setPressLabel, buf);
+        ApplySetPressLabelStyle(runUi.setPressLabel, true);
     }
     else
     {
@@ -306,21 +307,19 @@ void ShowThpyRunScreen(void)
                                : DisplayVacuumMmHg((float)cfg->maxPressureMmHg);
     UICreateHeader(scr, ModeName(cfg->mode));
 
+    runUi.setPressRow = CreateMetricRow(scr, 48);
+    lv_obj_set_pos(runUi.setPressRow, 12, 48);
+
+    lv_obj_t *prefixLbl = lv_label_create(runUi.setPressRow);
+    lv_label_set_text(prefixLbl, "Set Press (mmHg) : ");
+    lv_obj_set_style_text_font(prefixLbl, &mono_16, LV_PART_MAIN);
+
     if(cfg->mode == THPY_SEL_CONTINUOUS)
     {
-        runUi.setPressLabel = lv_label_create(scr);
-        lv_obj_set_style_text_font(runUi.setPressLabel, &mono_16, LV_PART_MAIN);
-        lv_obj_set_pos(runUi.setPressLabel, 12, 52);
+        runUi.setPressLabel = lv_label_create(runUi.setPressRow);
     }
     else
     {
-        runUi.setPressRow = CreateMetricRow(scr, 48);
-        lv_obj_set_pos(runUi.setPressRow, 12, 48);
-
-        lv_obj_t *prefixLbl = lv_label_create(runUi.setPressRow);
-        lv_label_set_text(prefixLbl, "Set Press (mmHg) : ");
-        lv_obj_set_style_text_font(prefixLbl, &mono_16, LV_PART_MAIN);
-
         runUi.setPressMaxLabel = lv_label_create(runUi.setPressRow);
 
         lv_obj_t *sepLbl = lv_label_create(runUi.setPressRow);

@@ -38,20 +38,53 @@ int8_t SnsrMgrGetBatV(float *ptrBatV)
 	return APP_ERR_NONE;
 }
 
+bat_chrg_state_t SnsrMgrDecodeBatChrgState(bool chrgStsPin, bool doneStsPin)
+{
+	if(chrgStsPin && doneStsPin)
+	{
+		return BAT_CHRG_DISCONNECTED;
+	}
+	else if((!chrgStsPin) && doneStsPin)
+	{
+		return BAT_CHRG_CHARGING;
+	}
+	else if(chrgStsPin && (!doneStsPin))
+	{
+		return BAT_CHRG_DONE;
+	}
+	else
+	{
+		return BAT_CHRG_FAULT;
+	}
+}
+
+int8_t SnsrMgrGetBatChrgDetail(bat_chrg_state_t *ptrState)
+{
+	if(ptrState == NULL)
+	{
+		return APP_ERR_INV_ARG;
+	}
+
+	bool chrgSts = Board_GetBatChrgSts();
+	bool doneSts = Board_GetBatDoneSts();
+
+	*ptrState = SnsrMgrDecodeBatChrgState(chrgSts, doneSts);
+
+	return APP_ERR_NONE;
+}
+
 int8_t SnsrMgrGetBatChrgSts(uint8_t *ptrBatSts)
 {
 	if(ptrBatSts == NULL)
+	{
 		return APP_ERR_INV_ARG;
+	}
 
-	/* Output base on charger IC states */
-	uint8_t chrgSts = 0, doneSts = 0;
-	chrgSts = Board_GetBatChrgSts();
-	doneSts = Board_GetBatDoneSts();
+	/* Adapter is connected as long as either open-drain status pin is LOW. */
+	bat_chrg_state_t chrgState = BAT_CHRG_DISCONNECTED;
+	SnsrMgrGetBatChrgDetail(&chrgState);
 
-	*ptrBatSts = ((!chrgSts) & doneSts);
-
-	/* Ouput based on jack state */
-//	*ptrBatSts = Board_PowerJackDet();
+	*ptrBatSts = (chrgState != BAT_CHRG_DISCONNECTED) ? 1U : 0U;
 
 	return APP_ERR_NONE;
 }

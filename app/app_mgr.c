@@ -52,6 +52,7 @@
 #define BOOT_SCR_DURATION_MS            5000U
 #define APP_MGR_LOOP_PERIOD_MS          100U
 #define BAT_UI_UPDATE_TICKS             5U      /* 500 ms */
+#define BAT_CHRG_DET_THRESH             3U      /* 300 ms */
 #define WARN_BEEP_ON_TICKS              3U      /* 300 ms ON */
 #define WARN_BEEP_OFF_TICKS             7U      /* 700 ms OFF */
 #define WARN_BEEP_PULSE_TICKS           (WARN_BEEP_ON_TICKS + WARN_BEEP_OFF_TICKS)
@@ -360,17 +361,64 @@ static void PollBuzzerEvents(float batV, thpy_fault_t activeFault)
     Board_CtrlBuzzerPWM((swBeep || lowBatBeep || leakBeep) ? 1U : 0U);
 }
 
-/* Read battery voltage and update Battery UI */
+/* Poll charger IC status pins with consecutive-sample debounce. */
+static bool PollBatteryChargingSt(void)
+{
+    static uint8_t chrgCtr = 0U;
+    static uint8_t prevRawState = 0U;
+    static uint8_t debouncedState = 0U;
+    uint8_t curState = 0U;
+
+    if(SnsrMgrGetBatChrgSts(&curState) != APP_ERR_NONE)
+    {
+        return (debouncedState != 0U);
+    }
+
+    if(curState == prevRawState)
+    {
+        if(chrgCtr < BAT_CHRG_DET_THRESH)
+        {
+            chrgCtr++;
+        }
+    }
+    else
+    {
+        chrgCtr = 1U;
+        prevRawState = curState;
+    }
+
+    if(chrgCtr >= BAT_CHRG_DET_THRESH)
+    {
+        chrgCtr = 0U;
+        if(curState != debouncedState)
+        {
+            debouncedState = curState;
+            if(debouncedState != 0U)
+            {
+                trice(iD(2521), "dbg: APP-MGR : Charger Connected\n");
+            }
+            else
+            {
+                trice(iD(6472), "dbg: APP-MGR : Charger Disconnected\n");
+            }
+        }
+    }
+
+    return (debouncedState != 0U);
+}
+
+/* Read battery voltage and charging status, and update Battery UI */
 static void PollAndUpdateBatteryUI(float *batV)
 {
 	if(batV == NULL)
 		return;
 
 	static uint8_t batUiTickCount = 0U;
+    bool isCharging = PollBatteryChargingSt();
     SnsrMgrGetBatV(batV);
 	if(batUiTickCount == 0U)
 	{
-		UIUpdateBattery(*batV);
+		UIUpdateBattery(*batV, isCharging);
 	}
 	batUiTickCount = (uint8_t)((batUiTickCount + 1U) % BAT_UI_UPDATE_TICKS);
 }
