@@ -246,22 +246,22 @@ bool Board_ReadSwUP(void)
 
 bool Board_ReadSwDOWN(void)
 {
-	return GetDIN4();
+	return GetDIN2();
 }
 
 bool Board_ReadSwENTER(void)
 {
-	return GetDIN2();
-}
-
-bool Board_ReadSwRIGHT(void)
-{
 	return GetDIN3();
 }
 
-bool Board_ReadSwLEFT(void)
+bool Board_ReadSwPLUS(void)
 {
 	return GetDIN5();
+}
+
+bool Board_ReadSwMINUS(void)
+{
+	return GetDIN4();
 }
 
 

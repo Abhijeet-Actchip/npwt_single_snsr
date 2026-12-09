@@ -15,6 +15,10 @@
 		"Type": "trice0",
 		"Strg": "dbg: UI : Screen -\u003e BOOT\\n"
 	},
+	"1439": {
+		"Type": "trice8",
+		"Strg": "dbg: Switch PLUS State: %d\\n"
+	},
 	"1487": {
 		"Type": "trice",
 		"Strg": "dbg: EE Initialized...\\n"
@@ -139,9 +143,17 @@
 		"Type": "trice32",
 		"Strg": "dbg: Pressure SP = %.2f mmHg\\n"
 	},
+	"3712": {
+		"Type": "trice8",
+		"Strg": "dbg: Switch UP State: %d\\n"
+	},
 	"3714": {
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Battery greater than cutOff voltage \\n"
+	},
+	"3761": {
+		"Type": "trice8",
+		"Strg": "dbg: Switch DOWN State: %d\\n"
 	},
 	"3798": {
 		"Type": "TRICE_S",
@@ -218,6 +230,10 @@
 	"4770": {
 		"Type": "trice32",
 		"Strg": "dbg: diag: GUIMGR stack rem = %d \\n"
+	},
+	"4811": {
+		"Type": "trice8",
+		"Strg": "dbg: Switch ENTER State: %d\\n"
 	},
 	"4918": {
 		"Type": "trice",
@@ -314,6 +330,10 @@
 	"6568": {
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Stopped\\n"
+	},
+	"6904": {
+		"Type": "trice8",
+		"Strg": "dbg: Switch MINUS State: %d\\n"
 	},
 	"7020": {
 		"Type": "trice32",

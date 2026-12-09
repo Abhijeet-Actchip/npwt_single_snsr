@@ -41,8 +41,8 @@ bool Board_GetBatChrgSts(void);
 bool Board_ReadSwUP(void);
 bool Board_ReadSwDOWN(void);
 bool Board_ReadSwENTER(void);
-bool Board_ReadSwRIGHT(void);
-bool Board_ReadSwLEFT(void);
+bool Board_ReadSwPLUS(void);
+bool Board_ReadSwMINUS(void);
 
 
 #endif /* BOARD_H_ */
