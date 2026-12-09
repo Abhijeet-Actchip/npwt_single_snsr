@@ -67,6 +67,7 @@ extern "C" {
 #define APP_ERR_INV_STATE			-15
 #define APP_ERR_BUS_BUSY			-16
 #define APP_ERR_NO_RESP				-17
+#define APP_ERR_LOW_BAT				-18
 
 /******************** Advanced user settings below (DO NOT EDIT) ********************/
 

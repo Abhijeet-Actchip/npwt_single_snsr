@@ -66,12 +66,14 @@
  * --------------------------------------------------------------------------- */
 typedef struct _app_mgr_state_t
 {
-    thpy_type_t  activeMode;        /* UI-level mode for phase switching */
-    bool         hasOnOffPhases;    /* true for CYCLIC and VARIABLE      */
-    bool         isOnPhaseActive;   /* Current ON/OFF phase              */
-    bool         isPaused;          /* Therapy paused by user            */
-    uint16_t     offTimeSec;        /* OFF phase duration                */
-    int16_t      minPressureMmHg;   /* Variable: min pressure setpoint   */
+    thpy_type_t   activeMode;        /* UI-level mode for phase switching */
+    bool          hasOnOffPhases;    /* true for CYCLIC and VARIABLE      */
+    bool          isOnPhaseActive;   /* Current ON/OFF phase              */
+    bool          isPaused;          /* Therapy paused by user            */
+    volatile bool triggerLowBatStartAlarm; /* Triggered when START blocked on low bat */
+    uint16_t      lowBatStartAlarmTicks;   /* Remaining ticks for START block alarm   */
+    uint16_t      offTimeSec;        /* OFF phase duration                */
+    int16_t       minPressureMmHg;   /* Variable: min pressure setpoint   */
 } app_mgr_state_t;
 
 static TaskHandle_t     taskHandle;
@@ -336,11 +338,11 @@ static bool RunWarningBeepCycle(bool isActive, uint16_t *tickCount)
 }
 
 /* Periodic buzzer pattern while battery voltage is at or below threshold. */
-static bool LowBatteryVoltageWarning(float batV)
+static bool LowBatteryVoltageWarning(float batV, bool suppress)
 {
     static uint16_t tickCount = 0U;
 
-    return RunWarningBeepCycle((batV <= BATTERY_VOLTAGE_THRESH), &tickCount);
+    return RunWarningBeepCycle((!suppress && (batV <= BATTERY_VOLTAGE_THRESH)), &tickCount);
 }
 
 /* Periodic buzzer pattern while THPY_FAULT_PIPE_LEAKING is active. */
@@ -351,14 +353,42 @@ static bool PipeLeakWarning(thpy_fault_t fault)
     return RunWarningBeepCycle((fault == THPY_FAULT_PIPE_LEAKING), &tickCount);
 }
 
+/* Immediate 5-beep warning cycle when therapy START is blocked by low battery. */
+static bool LowBatStartWarning(bool *isActiveOut)
+{
+    static uint16_t tickCount = 0U;
+
+    if(appState.triggerLowBatStartAlarm)
+    {
+        appState.triggerLowBatStartAlarm = false;
+        appState.lowBatStartAlarmTicks   = WARN_BEEP_PHASE_TICKS;
+        tickCount                        = 0U;
+    }
+
+    bool isActive = (appState.lowBatStartAlarmTicks > 0U);
+    if(isActive)
+    {
+        appState.lowBatStartAlarmTicks--;
+    }
+
+    if(isActiveOut != NULL)
+    {
+        *isActiveOut = isActive;
+    }
+
+    return RunWarningBeepCycle(isActive, &tickCount);
+}
+
 /* Poll switch, low battery, and pipe leak events and drive buzzer PWM. */
 static void PollBuzzerEvents(float batV, thpy_fault_t activeFault)
 {
-    bool swBeep     = GuiMgrIsKeyPressed();
-    bool lowBatBeep = LowBatteryVoltageWarning(batV);
-    bool leakBeep   = PipeLeakWarning(activeFault);
+    bool swBeep            = GuiMgrIsKeyPressed();
+    bool lowBatStartActive = false;
+    bool lowBatStartBeep   = LowBatStartWarning(&lowBatStartActive);
+    bool lowBatBeep        = LowBatteryVoltageWarning(batV, lowBatStartActive);
+    bool leakBeep          = PipeLeakWarning(activeFault);
 
-    Board_CtrlBuzzerPWM((swBeep || lowBatBeep || leakBeep) ? 1U : 0U);
+    Board_CtrlBuzzerPWM((swBeep || lowBatBeep || leakBeep || lowBatStartBeep) ? 1U : 0U);
 }
 
 /* Poll charger IC status pins with consecutive-sample debounce. */
@@ -530,6 +560,14 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
     if(cfg == NULL)
     {
         return APP_ERR_INV_ARG;
+    }
+
+    float batV = 0.0f;
+    if((SnsrMgrGetBatV(&batV) == APP_ERR_NONE) && (batV <= BATTERY_VOLTAGE_THRESH))
+    {
+        appState.triggerLowBatStartAlarm = true;
+        trice0(iD(0), "dbg: APP-MGR : Therapy START blocked - low battery\n");
+        return APP_ERR_LOW_BAT;
     }
 
     thpy_req_t req = { 0 };
