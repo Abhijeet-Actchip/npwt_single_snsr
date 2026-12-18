@@ -640,7 +640,7 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 /* Minimum rapid pressure rise rate indicating blocked/full canister (mmHg/s) */
 #define CANN_FULL_RATE_THRESH_MMHG_S	80.0f
 /* Debounce window duration to confirm block and filter partial/transient blocks (ms) */
-#define CANN_VERIFY_WINDOW_MS			1000U
+#define CANN_VERIFY_WINDOW_MS			3000U
 /* Number of consecutive 100ms polls required within the debounce window */
 #define CANN_DEBOUNCE_SAMPLES			(CANN_VERIFY_WINDOW_MS / REG_LOOP_PERIOD_MS)
 
