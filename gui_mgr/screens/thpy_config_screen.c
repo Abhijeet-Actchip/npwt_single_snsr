@@ -276,7 +276,7 @@ static void ItemClickCb(lv_event_t *e)
         }
         else if(ret == APP_ERR_LOW_BAT)
         {
-            trice0(iD(0), "dbg: UI : Start blocked - low battery\n");
+            trice0(iD(5056), "dbg: UI : Start blocked - low battery\n");
             lv_async_call(SwitchToLowBatWarningAsync, NULL);
         }
         else

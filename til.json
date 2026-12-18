@@ -11,6 +11,10 @@
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Enabled\\n"
 	},
+	"1254": {
+		"Type": "trice0",
+		"Strg": "dbg: CAN-TEST: Battery Divider Enabled\\n"
+	},
 	"1311": {
 		"Type": "trice0",
 		"Strg": "dbg: UI : Screen -\u003e BOOT\\n"
@@ -22,6 +26,10 @@
 	"1487": {
 		"Type": "trice",
 		"Strg": "dbg: EE Initialized...\\n"
+	},
+	"1582": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-VERIFY: t=%d ms Vac=%.2f dP=%.2f rate=%.2f mmHg/s\\n"
 	},
 	"1586": {
 		"Type": "trice32",
@@ -78,6 +86,10 @@
 	"2570": {
 		"Type": "trice32",
 		"Strg": "dbg: diag: APPMGR stack rem = %d \\n"
+	},
+	"2643": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-TEST: Latched CANN_DET_FULL Vac=%.2f mmHg\\n"
 	},
 	"2647": {
 		"Type": "trice0",
@@ -183,6 +195,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: PRESSURE-REG:Set Pressure = %0.2f mmHg\\n\\t Vac Pressure = %0.2f mmHg\\n\\t Error = %0.2f\\n"
 	},
+	"3993": {
+		"Type": "trice0",
+		"Strg": "dbg: CAN-TEST: Boost Converter Enabled\\n"
+	},
 	"4000": {
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 4 State: %d\\n"
@@ -203,6 +219,10 @@
 		"Type": "trice8",
 		"Strg": "dbg: BAT-TEST : State=%d AdapterConnected=%d\\n"
 	},
+	"4261": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-TEST: Overshoot threshold hit (Err=%.2f \u003e= %.2f), starting verify\\n"
+	},
 	"4355": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Therapy phase OFF target=%d dur=%d\\n"
@@ -214,6 +234,10 @@
 	"4544": {
 		"Type": "trice",
 		"Strg": "err::%u \\n"
+	},
+	"4566": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-VERIFY: Partial block cleared at t=%d ms (Vac=%.2f), resuming reg\\n"
 	},
 	"4631": {
 		"Type": "trice",
@@ -251,6 +275,10 @@
 		"Type": "trice0",
 		"Strg": "err: Failed to read Vacuum Pressure\\n"
 	},
+	"5056": {
+		"Type": "trice0",
+		"Strg": "dbg: UI : Start blocked - low battery\\n"
+	},
 	"5102": {
 		"Type": "trice32",
 		"Strg": "dbg: diag: THPYMGR stack rem = %d \\n"
@@ -262,6 +290,10 @@
 	"5105": {
 		"Type": "trice0",
 		"Strg": "err: Failed to read Battery Voltage\\n"
+	},
+	"5142": {
+		"Type": "trice32",
+		"Strg": "err: CAN-FULL DETECTED! Vac=%.2f mmHg Rate=%.2f mmHg/s t=%d ms\\n"
 	},
 	"5201": {
 		"Type": "trice32",
@@ -303,6 +335,10 @@
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 3 State: %d\\n"
 	},
+	"6271": {
+		"Type": "trice32",
+		"Strg": "err: PRESS-REG: Canister full detected! Vac=%.2f mmHg Rate=%.2f mmHg/s\\n"
+	},
 	"6275": {
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Battery under cutOff voltage\\n"
@@ -327,13 +363,25 @@
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Charger Disconnected\\n"
 	},
+	"6538": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-VERIFY: t=%d ms cnt=%d/%d Vac=%.2f dP=%.2f rate=%.2f mmHg/s\\n"
+	},
 	"6568": {
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Stopped\\n"
 	},
+	"6900": {
+		"Type": "trice0",
+		"Strg": "dbg: APP-MGR : Therapy START blocked - low battery\\n"
+	},
 	"6904": {
 		"Type": "trice8",
 		"Strg": "dbg: Switch MINUS State: %d\\n"
+	},
+	"6958": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-VERIFY: Normal volume (Rate=%.2f mmHg/s), resuming reg\\n"
 	},
 	"7020": {
 		"Type": "trice32",
@@ -347,6 +395,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: Value Written to Flash : %X\\n"
 	},
+	"7294": {
+		"Type": "trice0",
+		"Strg": "err: CAN-TEST: Failed to read plant sensor data\\n"
+	},
 	"7339": {
 		"Type": "trice",
 		"Strg": "dbg: Battery Divider Enable\\n"
@@ -358,6 +410,14 @@
 	"7541": {
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 1 State: %d\\n"
+	},
+	"7556": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-TEST: SP=%.2f Vac=%.2f Err=%.2f dP/dt=%.2f mmHg/s\\n"
+	},
+	"7580": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-TEST: Started SP=%.2f mmHg OvershootTrig=%.2f MaxVac=%.2f\\n"
 	},
 	"7633": {
 		"Type": "trice",

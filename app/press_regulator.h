@@ -14,5 +14,6 @@
 
 int8_t PressRegEnable(bool en);
 int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure);
+bool PressRegIsCanisterFull(void);
 
 #endif /* __PRESS_REGULATOR_H__ */

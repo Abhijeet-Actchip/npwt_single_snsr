@@ -345,12 +345,13 @@ static bool LowBatteryVoltageWarning(float batV, bool suppress)
     return RunWarningBeepCycle((!suppress && (batV <= BATTERY_VOLTAGE_THRESH)), &tickCount);
 }
 
-/* Periodic buzzer pattern while THPY_FAULT_PIPE_LEAKING is active. */
+/* Periodic buzzer pattern while THPY_FAULT_PIPE_LEAKING or THPY_FAULT_CANISTER_FULL is active. */
 static bool PipeLeakWarning(thpy_fault_t fault)
 {
     static uint16_t tickCount = 0U;
+    bool isFaultActive = (fault == THPY_FAULT_PIPE_LEAKING) || (fault == THPY_FAULT_CANISTER_FULL);
 
-    return RunWarningBeepCycle((fault == THPY_FAULT_PIPE_LEAKING), &tickCount);
+    return RunWarningBeepCycle(isFaultActive, &tickCount);
 }
 
 /* Immediate 5-beep warning cycle when therapy START is blocked by low battery. */
@@ -566,7 +567,7 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
     if((SnsrMgrGetBatV(&batV) == APP_ERR_NONE) && (batV <= BATTERY_VOLTAGE_THRESH))
     {
         appState.triggerLowBatStartAlarm = true;
-        trice0(iD(0), "dbg: APP-MGR : Therapy START blocked - low battery\n");
+        trice0(iD(6900), "dbg: APP-MGR : Therapy START blocked - low battery\n");
         return APP_ERR_LOW_BAT;
     }
 

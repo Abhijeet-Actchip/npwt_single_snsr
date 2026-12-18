@@ -620,6 +620,241 @@ static inline void StartTestTask(TaskFunction_t taskFn, const char *taskName)
 
 #endif
 
+#if (RUN_CAN_FULL_DET_TEST == 1)
+
+#include <math.h>
+#include "app/snsr_mgr.h"
+
+/* Pressure regulation tolerances (matching press_regulator.c) */
+#define PRESSURE_MIN_TOLERANCE			0.0f
+#define PRESSURE_MAX_TOLERANCE			10.0f
+#define REG_LOOP_PERIOD_MS				100U
+
+/* Change the therapy setpoint here (mmHg) */
+#define TEST_THERAPY_SETPOINT_MMHG		(-60.0f)
+
+/* Overshoot past setpoint that triggers canister-full verification (mmHg) */
+#define CANN_OVERSHOOT_TRIG_MMHG		20.0f
+/* Max safe vacuum limit during verification probe (mmHg) */
+#define CANN_MAX_VACUUM_MMHG			(-220.0f)
+/* Minimum rapid pressure rise rate indicating blocked/full canister (mmHg/s) */
+#define CANN_FULL_RATE_THRESH_MMHG_S	80.0f
+/* Debounce window duration to confirm block and filter partial/transient blocks (ms) */
+#define CANN_VERIFY_WINDOW_MS			1000U
+/* Number of consecutive 100ms polls required within the debounce window */
+#define CANN_DEBOUNCE_SAMPLES			(CANN_VERIFY_WINDOW_MS / REG_LOOP_PERIOD_MS)
+
+typedef enum
+{
+	CANN_DET_IDLE = 0,
+	CANN_DET_VERIFYING,
+	CANN_DET_FULL,
+} cann_det_state_t;
+
+static bool regEn = false;
+static bool holdPress = false;
+static cann_det_state_t cannDetState = CANN_DET_IDLE;
+static TickType_t verifyStartTick = 0;
+static float verifyStartPresMmHg = 0.0f;
+static float prevVacPresMmHg = 0.0f;
+static uint8_t cannDebounceCnt = 0;
+
+static uint8_t GetMotorSpeed(float setPressure)
+{
+	return (setPressure > -75.0f) ? 75U : 100U;
+}
+
+static void StopMotorAndVent(bool openValve)
+{
+	Board_EnableVacuumMot(0);
+	Board_CtrlVacuumMot(0);
+	Board_CtrlValve(openValve ? 1 : 0);
+}
+
+static int8_t RegulationLoop(plantData_t *snsrData, float setPressure)
+{
+	if(snsrData == NULL)
+	{
+		return APP_ERR_INV_ARG;
+	}
+
+	if(!regEn)
+	{
+		return APP_ERR_NONE;
+	}
+
+	float vacPres = snsrData->vacuumPressure;
+	/* Positive err means vacuum is stronger (more negative) than setpoint */
+	float err = setPressure - vacPres;
+	float rateMmHgPerSec = ((prevVacPresMmHg - vacPres) * 1000.0f) / (float)REG_LOOP_PERIOD_MS;
+	prevVacPresMmHg = vacPres;
+
+	trice32(iD(7556), "dbg: CAN-TEST: SP=%.2f Vac=%.2f Err=%.2f dP/dt=%.2f mmHg/s\n",
+			aFloat(setPressure), aFloat(vacPres), aFloat(err), aFloat(rateMmHgPerSec));
+
+	if(!holdPress)
+	{
+		if(err >= CANN_OVERSHOOT_TRIG_MMHG)
+		{
+			/* Large overshoot may indicate reduced volume (full/blocked canister);
+			 * enter bounded verification instead of venting immediately. */
+			trice32(iD(4261), "dbg: CAN-TEST: Overshoot threshold hit (Err=%.2f >= %.2f), starting verify\n",
+					aFloat(err), aFloat(CANN_OVERSHOOT_TRIG_MMHG));
+			cannDetState = CANN_DET_VERIFYING;
+			verifyStartTick = xTaskGetTickCount();
+			verifyStartPresMmHg = vacPres;
+			cannDebounceCnt = 0;
+			return APP_ERR_NONE;
+		}
+		else if(err >= (PRESSURE_MAX_TOLERANCE + 5.0f))
+		{
+			/* Normal overshoot: stop motor and vent */
+			StopMotorAndVent(true);
+		}
+		else if(err <= PRESSURE_MAX_TOLERANCE)
+		{
+			uint8_t speed = GetMotorSpeed(setPressure);
+			Board_EnableVacuumMot(1);
+			Board_CtrlVacuumMot(speed);
+			Board_CtrlValve(0);
+		}
+		else
+		{
+			holdPress = true;
+			StopMotorAndVent(false);
+		}
+	}
+	else
+	{
+		if((err >= (PRESSURE_MIN_TOLERANCE - 15.0f)) && (err <= (PRESSURE_MAX_TOLERANCE + 5.0f)))
+		{
+			StopMotorAndVent(false);
+		}
+		else if(err < (PRESSURE_MIN_TOLERANCE - 15.0f))
+		{
+			holdPress = false;
+		}
+	}
+
+	return APP_ERR_NONE;
+}
+
+static void RunCanisterVerify(plantData_t *snsrData, float setPressure)
+{
+	uint32_t elapsedMs = (uint32_t)((xTaskGetTickCount() - verifyStartTick) * portTICK_PERIOD_MS);
+	float vacPres = snsrData->vacuumPressure;
+	float err = setPressure - vacPres;
+	float deltaPres = verifyStartPresMmHg - vacPres;
+	float avgRateMmHgPerSec = (elapsedMs > 0U) ? ((deltaPres * 1000.0f) / (float)elapsedMs) : 0.0f;
+	uint8_t speed = GetMotorSpeed(setPressure);
+
+	/* Keep motor running with valve closed during 1000ms debounce window */
+	Board_EnableVacuumMot(1);
+	Board_CtrlVacuumMot(speed);
+	Board_CtrlValve(0);
+
+	if((vacPres <= CANN_MAX_VACUUM_MMHG) || (err >= CANN_OVERSHOOT_TRIG_MMHG))
+	{
+		cannDebounceCnt++;
+	}
+	else
+	{
+		/* Partial/transient block cleared before debounce window completed */
+		cannDebounceCnt = 0;
+		cannDetState = CANN_DET_IDLE;
+		StopMotorAndVent(true);
+		trice32(iD(4566), "dbg: CAN-VERIFY: Partial block cleared at t=%d ms (Vac=%.2f), resuming reg\n",
+				elapsedMs, aFloat(vacPres));
+		return;
+	}
+
+	trice32(iD(6538), "dbg: CAN-VERIFY: t=%d ms cnt=%d/%d Vac=%.2f dP=%.2f rate=%.2f mmHg/s\n",
+			elapsedMs, cannDebounceCnt, CANN_DEBOUNCE_SAMPLES,
+			aFloat(vacPres), aFloat(deltaPres), aFloat(avgRateMmHgPerSec));
+
+	if((elapsedMs >= CANN_VERIFY_WINDOW_MS) && (cannDebounceCnt >= CANN_DEBOUNCE_SAMPLES))
+	{
+		if((vacPres <= CANN_MAX_VACUUM_MMHG) || (avgRateMmHgPerSec >= CANN_FULL_RATE_THRESH_MMHG_S))
+		{
+			cannDetState = CANN_DET_FULL;
+			StopMotorAndVent(true);
+			trice32(iD(5142), "err: CAN-FULL DETECTED! Vac=%.2f mmHg Rate=%.2f mmHg/s t=%d ms\n",
+					aFloat(vacPres), aFloat(avgRateMmHgPerSec), elapsedMs);
+		}
+		else
+		{
+			/* Pressure held high without rapid build or max suction; resume regulation */
+			cannDetState = CANN_DET_IDLE;
+			StopMotorAndVent(true);
+			trice32(iD(6958), "dbg: CAN-VERIFY: Normal volume (Rate=%.2f mmHg/s), resuming reg\n",
+					aFloat(avgRateMmHgPerSec));
+		}
+	}
+}
+
+static void TestThread(void *args)
+{
+	(void)args;
+	plantData_t snsrData = {0};
+	float setPressure = TEST_THERAPY_SETPOINT_MMHG;
+
+	Board_EnableBatVDiv(1);
+	trice0(iD(1254), "dbg: CAN-TEST: Battery Divider Enabled\n");
+
+	Board_EnableBoostConv(1);
+	trice0(iD(3993), "dbg: CAN-TEST: Boost Converter Enabled\n");
+
+	Board_EnableVacuumMot(1);
+	Board_CtrlValve(0);
+	regEn = true;
+	cannDetState = CANN_DET_IDLE;
+
+	trice32(iD(7580), "dbg: CAN-TEST: Started SP=%.2f mmHg OvershootTrig=%.2f MaxVac=%.2f\n",
+			aFloat(setPressure), aFloat(CANN_OVERSHOOT_TRIG_MMHG), aFloat(CANN_MAX_VACUUM_MMHG));
+
+	while(1)
+	{
+		if(SnsrMgrReadPlantData(&snsrData) != APP_ERR_NONE)
+		{
+			trice0(iD(7294), "err: CAN-TEST: Failed to read plant sensor data\n");
+			StopMotorAndVent(false);
+			APPHAL_Delay(REG_LOOP_PERIOD_MS);
+			continue;
+		}
+
+		switch(cannDetState)
+		{
+			case CANN_DET_IDLE:
+				RegulationLoop(&snsrData, setPressure);
+				break;
+
+			case CANN_DET_VERIFYING:
+				RunCanisterVerify(&snsrData, setPressure);
+				break;
+
+			case CANN_DET_FULL:
+				/* Latch motor off and keep valve open until test reset */
+				StopMotorAndVent(true);
+				trice32(iD(2643), "dbg: CAN-TEST: Latched CANN_DET_FULL Vac=%.2f mmHg\n",
+						aFloat(snsrData.vacuumPressure));
+				break;
+
+			default:
+				cannDetState = CANN_DET_IDLE;
+				break;
+		}
+
+		APPHAL_Delay(REG_LOOP_PERIOD_MS);
+	}
+}
+
+static void Test_CannFullDetection(void)
+{
+	StartTestTask(TestThread, "TEST-CANN-FULL-DET");
+}
+
+#endif
+
 void ManualTestRunner(void)
 {
 	#if (RUN_VACUUM_MOTOR_TEST == 1)
@@ -668,5 +903,9 @@ void ManualTestRunner(void)
 
 	#if (RUN_DISPLAY_BUTTONS_TEST == 1)
 		Test_DisplayButtons();
+	#endif
+
+	#if (RUN_CAN_FULL_DET_TEST == 1)
+		Test_CannFullDetection();
 	#endif
 }

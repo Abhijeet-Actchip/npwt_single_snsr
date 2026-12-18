@@ -48,6 +48,7 @@ typedef enum
     THPY_FAULT_NONE          = 0,
     THPY_FAULT_PIPE_LEAKING  = 1,
     THPY_FAULT_PIPE_BLOCKING = 2, /* Reserved — detection commented out */
+    THPY_FAULT_CANISTER_FULL = 3,
 } thpy_fault_t;
 
 /* ---------------------------------------------------------------------------

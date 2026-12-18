@@ -59,6 +59,16 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 {
 	cThpyState_t *ptrState = (cThpyState_t *)this->thpyData;
 
+	if(PressRegIsCanisterFull())
+	{
+		ptrState->blockCtr = 0;
+		ptrState->leakCtr = 0;
+		ptrState->fault = THPY_FAULT_CANISTER_FULL;
+		ptrState->cmd = COMM_THERAPY_CMD_PAUSE;
+		ptrState->isThpyPaused = true;
+		return;
+	}
+
 	/* Time Based Implementation */
 	TickType_t currTicks = xTaskGetTickCount();
 	if((currTicks - ptrState->faultDetTicks) >= pdMS_TO_TICKS(1000))
@@ -219,6 +229,8 @@ static int8_t ResumeThpy(struct thpy_class_t *this)
 	cThpyState_t *ptrState = (cThpyState_t *)this->thpyData;
 	ptrState->cmd = COMM_THERAPY_CMD_START;
 	ptrState->isThpyPaused = 0;
+	ptrState->fault = THPY_FAULT_NONE;
+	ptrState->leakCtr = 0;
 
 	return APP_ERR_NONE;
 }

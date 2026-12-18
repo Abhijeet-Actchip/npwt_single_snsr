@@ -90,6 +90,10 @@ static void FormatFaultText(thpy_fault_t fault, float leakPct,
             snprintf(labelBuf, labelLen, "FAULT: PIPE BLOCK");
             valBuf[0] = '\0';
             break;
+        case THPY_FAULT_CANISTER_FULL:
+            snprintf(labelBuf, labelLen, "FAULT: CANISTER FULL");
+            valBuf[0] = '\0';
+            break;
         default:
             labelBuf[0] = '\0';
             valBuf[0] = '\0';
@@ -451,6 +455,7 @@ void ThpyRunUpdateStatus(const thpy_status_t *status)
         }
 
         runUi.achievedPressureMmHg = achieved;
+        runUi.isPaused             = (status->cmd == THPY_CMD_PAUSE);
         runUi.fault                = status->fault;
         runUi.leakPercent          = status->leakPercent;
         RefreshDynamicLabels();
