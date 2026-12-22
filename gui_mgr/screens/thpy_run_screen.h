@@ -14,7 +14,7 @@ extern "C" {
 
 void ShowThpyRunScreen(void);
 void ClearThpyRunStateVar(void);
-void ThpyRunUpdateStatus(const thpy_status_t *status);
+void ThpyRunUpdateStatus(const thpy_status_t *status, uint32_t thpyRunTimeS);
 
 #ifdef __cplusplus
 }

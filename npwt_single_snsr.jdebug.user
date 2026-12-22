@@ -20,9 +20,9 @@ OpenDocument="triceDoubleBuffer.c", FilePath="D:/STMWorkspcae_2.3.0/npwt_single_
 OpenDocument="stm32c5xx_hal_rcc.c", FilePath="D:/STMWorkspcae_2.3.0/npwt_single_cubemx2/npwt_single_snsr_cmake/stm32c5xx_drivers/hal/stm32c5xx_hal_rcc.c", Line=1552
 OpenDocument="lv_lcd_generic_mipi.c", FilePath="D:/STMWorkspcae_2.3.0/npwt_single_cubemx2/npwt_single_snsr_cmake/app_middlewares/lvgl/src/drivers/display/mipi/lv_lcd_generic_mipi.c", Line=47
 OpenToolbar="Debug", Floating=0, x=0, y=0
-OpenWindow="Call Stack", DockArea=RIGHT, x=0, y=0, w=417, h=216, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Registers 1", DockArea=RIGHT, x=0, y=2, w=417, h=303, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, FilteredItems=[], RefreshRate=1
-OpenWindow="Disassembly", DockArea=RIGHT, x=0, y=1, w=417, h=216, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Call Stack", DockArea=RIGHT, x=0, y=0, w=417, h=218, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Registers 1", DockArea=RIGHT, x=0, y=2, w=417, h=299, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, FilteredItems=[], RefreshRate=1
+OpenWindow="Disassembly", DockArea=RIGHT, x=0, y=1, w=417, h=218, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Memory 1", DockArea=BOTTOM, x=1, y=0, w=796, h=301, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, EditorAddress=0x2000810C
 OpenWindow="Watched Data 1", DockArea=LEFT, x=0, y=0, w=416, h=359, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Functions", DockArea=LEFT, x=0, y=1, w=416, h=377, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0

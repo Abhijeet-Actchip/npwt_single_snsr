@@ -175,9 +175,9 @@ static int8_t RunCtrlLoop(struct thpy_class_t *this, plantData_t *snsrData)
 		if((ptrState->thpyEnable) & (ptrState->remTime > 0))
 		{
 			TickType_t currTicks = xTaskGetTickCount();
-			if((currTicks - ptrState->timerTicks) > pdMS_TO_TICKS(1000))
+			if((currTicks - ptrState->timerTicks) >= pdMS_TO_TICKS(1000))
 			{
-				ptrState->timerTicks = currTicks;
+				ptrState->timerTicks += pdMS_TO_TICKS(1000);
 				ptrState->remTime--;
 				if(ptrState->remTime == 0)
 				{
@@ -275,6 +275,7 @@ static int8_t ResumeThpy(struct thpy_class_t *this)
 	ptrState->isThpyPaused = 0;
 	ptrState->fault = THPY_FAULT_NONE;
 	ptrState->leakCtr = 0;
+	ptrState->timerTicks = xTaskGetTickCount();
 
 	return APP_ERR_NONE;
 }
@@ -422,7 +423,7 @@ int8_t ThpyContInit(thpy_class_t *thpyObj)
 	state.isThpyPaused = 0;
 	state.fault = COMM_THERAPY_FAULT_NONE;
 	state.cmd = COMM_THERAPY_CMD_START;
-	state.timerTicks = 0;
+	state.timerTicks = xTaskGetTickCount();
 	state.faultDetTicks = 0;
 	state.offVentStartTick = 0;
 	state.offVentActive = false;

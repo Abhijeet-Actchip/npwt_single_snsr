@@ -439,5 +439,28 @@ void AppMgrSimTick(void)
         ThpyMgrRunTherapy(&req);
     }
 
-    ThpyRunUpdateStatus(&status);
+    static uint8_t simTickDiv = 0U;
+    static uint32_t simRunTimeS = 0U;
+    if(simApp.isPaused || (status.cmd == THPY_CMD_PAUSE) || (status.type == THPY_TYPE_NONE))
+    {
+        simTickDiv = 0U;
+        if(status.type == THPY_TYPE_NONE)
+        {
+            simRunTimeS = 0U;
+        }
+    }
+    else if(!simApp.hasOnOffPhases)
+    {
+        simTickDiv++;
+        if(simTickDiv >= 10U)
+        {
+            simTickDiv = 0U;
+            simRunTimeS++;
+        }
+    }
+
+    uint32_t displayTimeS = simApp.hasOnOffPhases
+                            ? ((status.remTimeS > 0) ? (uint32_t)status.remTimeS : 0U)
+                            : simRunTimeS;
+    ThpyRunUpdateStatus(&status, displayTimeS);
 }

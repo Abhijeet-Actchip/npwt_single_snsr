@@ -14,7 +14,7 @@
 #include "../app_utils/trice/trice.h"
 
 /* Enable this to view pressure regulation logs */
-#define ENABLE_DBG_LOGS				1
+#define ENABLE_DBG_LOGS				0
 
 /*!< Regulation loop timing and widened bands (err = setPressure - effVac; + = overshoot) */
 #define REG_LOOP_PERIOD_MS				100U

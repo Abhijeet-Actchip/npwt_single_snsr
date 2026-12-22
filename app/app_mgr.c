@@ -74,6 +74,8 @@ typedef struct _app_mgr_state_t
     uint16_t      lowBatStartAlarmTicks;   /* Remaining ticks for START block alarm   */
     uint16_t      offTimeSec;        /* OFF phase duration                */
     int16_t       minPressureMmHg;   /* Variable: min pressure setpoint   */
+    uint32_t      thpyRunTimeS;      /* Continuous therapy elapsed time   */
+    TickType_t    runTimeTicks;      /* Tick anchor for 1 s run timer     */
 } app_mgr_state_t;
 
 static TaskHandle_t     taskHandle;
@@ -469,8 +471,26 @@ static void PollAndUpdateThpyStatus(thpy_fault_t *fault)
 		{
 			appState.isPaused = (status.cmd == THPY_CMD_PAUSE);
 		}
+
+		/* Single RTOS tick-difference timer for Continuous mode (matches appmgr_ref). */
+		TickType_t currTicks = xTaskGetTickCount();
+		if(appState.isPaused || (status.cmd == THPY_CMD_PAUSE) || (status.type == THPY_TYPE_NONE))
+		{
+			appState.runTimeTicks = currTicks;
+		}
+		else if(!appState.hasOnOffPhases && ((currTicks - appState.runTimeTicks) >= pdMS_TO_TICKS(1000)))
+		{
+			appState.runTimeTicks += pdMS_TO_TICKS(1000);
+			appState.thpyRunTimeS++;
+		}
+
 		HandleOnOffPhases(&status);
-		ThpyRunUpdateStatus(&status);
+
+		/* Display count-down (remTimeS) for Cyclic / Variable, count-up for Continuous. */
+		uint32_t displayTimeS = appState.hasOnOffPhases
+		                        ? ((status.remTimeS > 0) ? (uint32_t)status.remTimeS : 0U)
+		                        : appState.thpyRunTimeS;
+		ThpyRunUpdateStatus(&status, displayTimeS);
 		*fault = status.fault;
 	}
 	else
@@ -628,6 +648,8 @@ int8_t AppMgrStartTherapy(const thpy_config_t *cfg)
         appState.offTimeSec      = offTimeSec;
         appState.isOnPhaseActive = true;
         appState.isPaused        = false;
+        appState.thpyRunTimeS    = 0U;
+        appState.runTimeTicks    = xTaskGetTickCount();
     }
 
     return ret;
@@ -649,7 +671,8 @@ int8_t AppMgrResumeTherapy(void)
     int8_t ret = ThpyMgrResumeTherapy();
     if(ret == APP_ERR_NONE)
     {
-        appState.isPaused = false;
+        appState.isPaused     = false;
+        appState.runTimeTicks = xTaskGetTickCount();
         trice0(iD(6352), "dbg: APP-MGR : Therapy RESUME\n");
     }
     return ret;

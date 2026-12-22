@@ -19,7 +19,6 @@
 LV_FONT_DECLARE(mono_16);
 LV_FONT_DECLARE(mono_24);
 
-#define RUN_TIMER_PERIOD_MS         1000U
 #define RUN_BTN_W_PX                116
 #define RUN_BTN_H_PX                38
 #define RUN_ACTION_Y_PX             186
@@ -44,7 +43,6 @@ typedef struct
     lv_obj_t *pauseBtn;
     lv_obj_t *pauseLabel;
     lv_obj_t *stopBtn;
-    lv_timer_t *elapsedTimer;
     bool isOnPhase;
     bool isPaused;
     uint32_t elapsedSec;
@@ -199,16 +197,6 @@ static void RefreshDynamicLabels(void)
     lv_label_set_text(runUi.faultLabel, buf);
     lv_label_set_text(runUi.faultValLabel, valBuf);
     lv_label_set_text(runUi.pauseLabel, runUi.isPaused ? "RESUME" : "PAUSE");
-}
-
-static void ElapsedTimerCb(lv_timer_t *timer)
-{
-    (void)timer;
-    if(!runUi.isPaused)
-    {
-        runUi.elapsedSec++;
-        RefreshDynamicLabels();
-    }
 }
 
 static void PauseBtnClickCb(lv_event_t *e)
@@ -389,8 +377,6 @@ void ShowThpyRunScreen(void)
 
     RefreshDynamicLabels();
 
-    runUi.elapsedTimer = lv_timer_create(ElapsedTimerCb, RUN_TIMER_PERIOD_MS, NULL);
-
     if(grp != NULL)
     {
         lv_group_add_obj(grp, runUi.pauseBtn);
@@ -401,12 +387,6 @@ void ShowThpyRunScreen(void)
 
 void ClearThpyRunStateVar(void)
 {
-    if(runUi.elapsedTimer != NULL)
-    {
-        lv_timer_delete(runUi.elapsedTimer);
-        runUi.elapsedTimer = NULL;
-    }
-
     lv_group_t *grp = lv_group_get_default();
     if(grp != NULL)
     {
@@ -416,7 +396,7 @@ void ClearThpyRunStateVar(void)
     memset(&runUi, 0, sizeof(thpy_run_components_t));
 }
 
-void ThpyRunUpdateStatus(const thpy_status_t *status)
+void ThpyRunUpdateStatus(const thpy_status_t *status, uint32_t thpyRunTimeS)
 {
     if(status == NULL)
     {
@@ -434,26 +414,17 @@ void ThpyRunUpdateStatus(const thpy_status_t *status)
             achieved = setpoint;
         }
 
-        /* Reset per-phase elapsed timer when CYCLIC / VARIABLE switches ON <-> OFF. */
         if(status->type != THPY_TYPE_NONE)
         {
             runUi.activeSetpointMmHg = setpoint;
 
             if(cfg->mode != THPY_SEL_CONTINUOUS)
             {
-                bool onPhaseNow = (setpoint == DisplayVacuumMmHg((float)cfg->maxPressureMmHg));
-                if(onPhaseNow != runUi.isOnPhase)
-                {
-                    runUi.isOnPhase  = onPhaseNow;
-                    runUi.elapsedSec = 0U;
-                    if(runUi.elapsedTimer != NULL)
-                    {
-                        lv_timer_reset(runUi.elapsedTimer);
-                    }
-                }
+                runUi.isOnPhase = (setpoint == DisplayVacuumMmHg((float)cfg->maxPressureMmHg));
             }
         }
 
+        runUi.elapsedSec           = thpyRunTimeS;
         runUi.achievedPressureMmHg = achieved;
         runUi.isPaused             = (status->cmd == THPY_CMD_PAUSE);
         runUi.fault                = status->fault;
