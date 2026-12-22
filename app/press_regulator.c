@@ -63,6 +63,7 @@ typedef enum
 
 static bool regEn = false;
 static bool holdPress = false;
+static bool waitForDecay = false;
 static cann_det_state_t cannDetState = CANN_DET_IDLE;
 static TickType_t verifyStartTick = 0;
 static float verifyStartPresMmHg = 0.0f;
@@ -397,6 +398,7 @@ int8_t PressRegEnable(bool en)
 	{
 		Board_EnableVacuumMot(1);
 		holdPress = false;
+		waitForDecay = true;
 		openPipeCnt = 0;
 		lastEffVac = 0.0f;
 		ResetCanisterDet();
@@ -409,6 +411,11 @@ int8_t PressRegEnable(bool en)
 bool PressRegIsCanisterFull(void)
 {
 	return (cannDetState == CANN_DET_FULL);
+}
+
+bool PressRegIsWaitingForDecay(void)
+{
+	return waitForDecay;
 }
 
 float PressRegGetEffectivePressure(void)
@@ -484,6 +491,20 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 	{
 		RunCanisterVerify(vacPres, err, errPct, setPressure);
 		goto log_exit;
+	}
+
+	/* On phase switch (e.g. MAX -> MIN) or resume with residual vacuum stronger than setpoint,
+	 * keep motor OFF and valve OPEN until pressure drops back to/above setPressure. */
+	if(waitForDecay)
+	{
+		if(vacPres < setPressure)
+		{
+			lastEffVac = vacPres;
+			openPipeCnt = 0;
+			StopMotorAndVent(true);
+			goto log_exit;
+		}
+		waitForDecay = false;
 	}
 
 	if(holdPress)

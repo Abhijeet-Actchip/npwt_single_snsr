@@ -75,12 +75,14 @@ static void UpdateStatusthpyStatusshot(void)
 
     if(IsThpyInit(&svcState.thpyObj))
     {
-        thpyStatus.vacuumPressure = svcState.thpyObj.IsThpyRunning(&svcState.thpyObj)
+        float targetSp = svcState.thpyObj.GetPressureSp(&svcState.thpyObj);
+        bool useEffVac = svcState.thpyObj.IsThpyRunning(&svcState.thpyObj) && (targetSp != 0.0f);
+        thpyStatus.vacuumPressure = useEffVac
                                     ? PressRegGetEffectivePressure()
                                     : svcState.snsrData.vacuumPressure;
         thpyStatus.type           = svcState.thpyObj.type;
         thpyStatus.cmd            = svcState.thpyObj.GetThpyCmd(&svcState.thpyObj);
-        thpyStatus.targetPressure = svcState.thpyObj.GetPressureSp(&svcState.thpyObj);
+        thpyStatus.targetPressure = targetSp;
         thpyStatus.fault          = svcState.thpyObj.GetFaults(&svcState.thpyObj);
         thpyStatus.remTimeS       = svcState.thpyObj.GetRemTime(&svcState.thpyObj);
         thpyStatus.leakPercent    = svcState.thpyObj.GetLeakPercent(&svcState.thpyObj);

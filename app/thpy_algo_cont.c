@@ -28,6 +28,9 @@
 #define PRESSURE_LEAK_DET_THRESH			10.0f
 #define PRESSURE_LEAK_DET_TIME_S			30
 
+/* Brief valve-open vent duration at start of Cyclic OFF phase (ms) */
+#define CYCLIC_OFF_VENT_MS					500U
+
 typedef struct _cThpyState_t
 {
 	float pSetPt;
@@ -38,6 +41,9 @@ typedef struct _cThpyState_t
 	bool isThpyPaused;
 	int32_t remTime;
 	TickType_t timerTicks, faultDetTicks;
+	TickType_t offVentStartTick;
+	bool offVentActive;
+	bool offVentDone;
 	uint8_t leakCtr, blockCtr;
 }cThpyState_t;
 
@@ -66,6 +72,14 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 		ptrState->fault = THPY_FAULT_CANISTER_FULL;
 		ptrState->cmd = COMM_THERAPY_CMD_PAUSE;
 		ptrState->isThpyPaused = true;
+		return;
+	}
+
+	if(PressRegIsWaitingForDecay())
+	{
+		ptrState->blockCtr = 0;
+		ptrState->leakCtr = 0;
+		ptrState->fault = THPY_FAULT_NONE;
 		return;
 	}
 
@@ -178,8 +192,37 @@ static int8_t RunCtrlLoop(struct thpy_class_t *this, plantData_t *snsrData)
 
 	if(ptrState->thpyEnable)
 	{
-		retVal = PressRegRunCtrlLoop(snsrData, ptrState->pSetPt);
-		DetectFaults(this, snsrData);
+		if(ptrState->pSetPt == 0.0f)
+		{
+			/* Cyclic OFF phase: keep motor OFF, open valve briefly once, then close it so
+			 * inherent system leakages release vacuum while remTime counts down. */
+			PressRegEnable(0);
+			if(!ptrState->offVentDone)
+			{
+				if(!ptrState->offVentActive)
+				{
+					ptrState->offVentActive = true;
+					ptrState->offVentStartTick = xTaskGetTickCount();
+					Board_CtrlValve(1);
+				}
+				else if((xTaskGetTickCount() - ptrState->offVentStartTick) >= pdMS_TO_TICKS(CYCLIC_OFF_VENT_MS))
+				{
+					Board_CtrlValve(0);
+					ptrState->offVentActive = false;
+					ptrState->offVentDone = true;
+				}
+			}
+			ptrState->blockCtr = 0;
+			ptrState->leakCtr = 0;
+			ptrState->fault = THPY_FAULT_NONE;
+			retVal = APP_ERR_NONE;
+		}
+		else
+		{
+			PressRegEnable(1);
+			retVal = PressRegRunCtrlLoop(snsrData, ptrState->pSetPt);
+			DetectFaults(this, snsrData);
+		}
 	}
 	else
 	{
@@ -240,6 +283,15 @@ static int8_t SetPressureSp(struct thpy_class_t *this, float sp)
 {
 	cThpyState_t *ptrState = (cThpyState_t *)this->thpyData;
 
+	if(sp == 0.0f)
+	{
+		/* Explicit 0 mmHg target selects Cyclic OFF phase (motor OFF + brief vent). */
+		ptrState->pSetPt = 0.0f;
+		ptrState->offVentActive = false;
+		ptrState->offVentDone = false;
+		return APP_ERR_NONE;
+	}
+
 	/* Limit Target pressure b/t THPY_PRESSURE_MIN and THPY_PRESSURE_MAX */
 	if(sp < THPY_PRESSURE_MAX)
 	{
@@ -251,6 +303,8 @@ static int8_t SetPressureSp(struct thpy_class_t *this, float sp)
 	}
 
 	ptrState->pSetPt = sp;
+	ptrState->offVentActive = false;
+	ptrState->offVentDone = false;
 	return APP_ERR_NONE;
 }
 
@@ -370,6 +424,9 @@ int8_t ThpyContInit(thpy_class_t *thpyObj)
 	state.cmd = COMM_THERAPY_CMD_START;
 	state.timerTicks = 0;
 	state.faultDetTicks = 0;
+	state.offVentStartTick = 0;
+	state.offVentActive = false;
+	state.offVentDone = false;
 	state.leakCtr = 0;
 //	state.blockCtr = 0;
 

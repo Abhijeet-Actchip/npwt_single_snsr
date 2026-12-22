@@ -32,6 +32,7 @@ typedef struct
 int8_t PressRegEnable(bool en);
 int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure);
 bool PressRegIsCanisterFull(void);
+bool PressRegIsWaitingForDecay(void);
 float PressRegGetEffectivePressure(void);
 void PressRegGetDiag(press_reg_diag_t *out);
 

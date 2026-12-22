@@ -480,9 +480,13 @@ void ShowThpyConfigScreen(void)
     cfgUi.lowBatTimer  = NULL;
 
     thpyConfig.mode = ThpySelectGetSelectedMode();
-    if(thpyConfig.mode == THPY_SEL_CYCLIC)
+    /* Cyclic forces minPressMmHg = 0 inside AppMgrStartTherapy(); keep thpyConfig.minPressureMmHg
+     * preserved for Variable mode and guard against any out-of-range value. */
+    if((thpyConfig.mode == THPY_SEL_VARIABLE) &&
+       ((thpyConfig.minPressureMmHg > THPY_PRESS_MAX_VAL_MMHG) ||
+        (thpyConfig.minPressureMmHg < THPY_PRESS_MIN_VAL_MMHG)))
     {
-        thpyConfig.minPressureMmHg = 0;
+        thpyConfig.minPressureMmHg = -80;
     }
 
     PopulateConfigContent();
