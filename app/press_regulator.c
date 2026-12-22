@@ -35,7 +35,7 @@
 #define STATIC_SETTLE_SAMPLES			(STATIC_SETTLE_MS / REG_LOOP_PERIOD_MS)
 
 /* Canister-full / blockage detection thresholds (percentage of setpoint + physical guards) */
-#define CANN_OVERSHOOT_TRIG_PCT			20.0f
+#define CANN_OVERSHOOT_TRIG_PCT			15.0f
 #define CANN_CONFIRM_OVERSHOOT_PCT		40.0f
 #define CANN_MIN_DELTA_PCT				15.0f
 #define CANN_FULL_RATE_PCT_PER_S		2.0f
@@ -46,9 +46,12 @@
 #define CANN_VERIFY_WINDOW_MS			5000U
 #define CANN_VERIFY_DEBOUNCE_SAMPLES	(CANN_VERIFY_WINDOW_MS / REG_LOOP_PERIOD_MS)
 
-/* Physical floor guards to prevent open-pipe filter baseline from triggering verification */
+/* Physical floor guards to prevent open-pipe filter baseline from triggering verification,
+ * plus dead-head suction confirm threshold (pump maxes out around -376 to -380 mmHg). */
 #define CANN_FILTER_FLOOR_75_MMHG		(-65.0f)
 #define CANN_FILTER_FLOOR_100_MMHG		(-80.0f)
+#define CANN_MAX_SUCTION_CONFIRM_MMHG	(-355.0f)
+#define OPEN_PIPE_SUPPRESS_SAMPLES		5U
 
 typedef enum
 {
@@ -66,6 +69,7 @@ static float verifyStartPresMmHg = 0.0f;
 static uint16_t cannTrigDebounceCnt = 0;
 static uint16_t cannVerifyDebounceCnt = 0;
 static uint8_t staticSettleCnt = 0;
+static uint8_t openPipeCnt = 0;
 static bool lastMotorOn = false;
 static uint8_t lastMotorSpeed = 0;
 static bool lastValveOpen = false;
@@ -169,9 +173,12 @@ static bool IsCanisterOvershoot(float setPressure, float curVacPres, float curEr
 		   (curVacPres <= GetFilterFloorMmHg(setPressure));
 }
 
-static bool IsCanisterFullConfirmed(float curErrPct, float deltaPct, float avgRatePctPerSec)
+static bool IsCanisterFullConfirmed(float curVacPres, float curErrPct, float deltaPct, float avgRatePctPerSec)
 {
-	return (curErrPct >= CANN_CONFIRM_OVERSHOOT_PCT) ||
+	/* Pump maxes out near -376..-380 mmHg, so at SP = -300 errPct cannot reach 40%;
+	 * CANN_MAX_SUCTION_CONFIRM_MMHG covers high setpoints cleanly. */
+	return (curVacPres <= CANN_MAX_SUCTION_CONFIRM_MMHG) ||
+		   (curErrPct >= CANN_CONFIRM_OVERSHOOT_PCT) ||
 		   ((deltaPct >= CANN_MIN_DELTA_PCT) && (avgRatePctPerSec >= CANN_FULL_RATE_PCT_PER_S));
 }
 
@@ -318,7 +325,7 @@ static void RunCanisterVerify(float curVacPres, float curErr, float curErrPct, f
 	/* Confirm canister full once the full configurable window elapses. */
 	if((elapsedMs >= CANN_VERIFY_WINDOW_MS) && (cannVerifyDebounceCnt >= CANN_VERIFY_DEBOUNCE_SAMPLES))
 	{
-		if(IsCanisterFullConfirmed(curErrPct, deltaPct, avgRatePctPerSec))
+		if(IsCanisterFullConfirmed(curVacPres, curErrPct, deltaPct, avgRatePctPerSec))
 		{
 			LatchCanisterFull(curVacPres, avgRatePctPerSec);
 		}
@@ -390,6 +397,7 @@ int8_t PressRegEnable(bool en)
 	{
 		Board_EnableVacuumMot(1);
 		holdPress = false;
+		openPipeCnt = 0;
 		lastEffVac = 0.0f;
 		ResetCanisterDet();
 	}
@@ -405,6 +413,12 @@ bool PressRegIsCanisterFull(void)
 
 float PressRegGetEffectivePressure(void)
 {
+	/* Report 0 mmHg uniformly to UI and leak detection while steady in the open-pipe band */
+	if(openPipeCnt >= OPEN_PIPE_SUPPRESS_SAMPLES)
+	{
+		return 0.0f;
+	}
+
 	return lastEffVac;
 }
 
@@ -487,6 +501,21 @@ int8_t PressRegRunCtrlLoop(plantData_t *snsrData, float setPressure)
 	RunRegIdle(vacPres, setPressure);
 
 log_exit:
+	/* Track steady open-pipe filter baseline (motor ON, weaker than PWM floor) for UI/leak reporting.
+	 * Does not affect regulation or canister-full detection. */
+	if((cannDetState == CANN_DET_IDLE) && !holdPress && lastMotorOn &&
+	   (vacPres > GetFilterFloorMmHg(setPressure)))
+	{
+		if(openPipeCnt < OPEN_PIPE_SUPPRESS_SAMPLES)
+		{
+			openPipeCnt++;
+		}
+	}
+	else
+	{
+		openPipeCnt = 0;
+	}
+
 #if (ENABLE_DBG_LOGS == 1)
 	LogRegTick((uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS), setPressure, vacPres, err, errPct);
 #endif
