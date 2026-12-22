@@ -8,8 +8,6 @@
 #include "snsr_mgr.h"
 #include "bsp/board.h"
 
-#define CANNISTER_DET_THRESH_CTR		10
-
 static float batV;
 
 /* \brief: Starts ADC conversion stores the converted result into arg.
@@ -23,6 +21,10 @@ int8_t SnsrMgrReadPlantData(plantData_t *snsrData)
 	/* Store battery voltage value for future use. */
 	batV = snsrData->batV;
 	Board_GetVacuumPres(&snsrData->vacuumPressure);
+	if(snsrData->vacuumPressure > 0.0f)
+	{
+		snsrData->vacuumPressure = 0.0f;
+	}
 	return APP_ERR_NONE;
 }
 

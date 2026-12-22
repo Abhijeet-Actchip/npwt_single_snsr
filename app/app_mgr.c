@@ -465,6 +465,10 @@ static void PollAndUpdateThpyStatus(thpy_fault_t *fault)
 	{
 		thpy_status_t status = { 0 };
 		ThpyMgrGetTherapyStatus(&status);
+		if(status.fault == THPY_FAULT_CANISTER_FULL)
+		{
+			appState.isPaused = (status.cmd == THPY_CMD_PAUSE);
+		}
 		HandleOnOffPhases(&status);
 		ThpyRunUpdateStatus(&status);
 		*fault = status.fault;

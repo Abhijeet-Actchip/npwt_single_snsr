@@ -26,6 +26,7 @@ extern "C" {
 #define RUN_DISPLAY_TEXT_TEST			0
 #define RUN_DISPLAY_BUTTONS_TEST		0
 #define RUN_CAN_FULL_DET_TEST			0
+#define RUN_CAN_FULL_LOG_TEST			0
 
 
 #ifdef __cplusplus

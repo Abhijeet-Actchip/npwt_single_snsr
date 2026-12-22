@@ -3,6 +3,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: BatV = %0.2f V\\n"
 	},
+	"1116": {
+		"Type": "trice32",
+		"Strg": "dbg: OPEN t=%u sp=%.1f vac=%.2f spd=%u bat=%.2f\\n"
+	},
 	"1183": {
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Jack Detected\\n"
@@ -39,6 +43,14 @@
 		"Type": "trice0",
 		"Strg": "dbg: UI : Screen -\u003e THPY_SELECT\\n"
 	},
+	"1651": {
+		"Type": "trice0",
+		"Strg": "err: CAN-LOG: Sensor read failed\\n"
+	},
+	"1658": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-TEST: Started SP=%.2f mmHg\\n"
+	},
 	"1672": {
 		"Type": "trice8",
 		"Strg": "dbg: Switch DI2 State: %d\\n"
@@ -47,6 +59,10 @@
 		"Type": "trice0",
 		"Strg": "dbg : Pressure Regulator Enabled...\\n"
 	},
+	"1858": {
+		"Type": "trice32",
+		"Strg": "dbg: REG t=%u sp=%.1f vac=%.2f errP=%.1f st=%u h=%u tc=%u vc=%u mot=%u spd=%u vlv=%u bat=%.2f\\n"
+	},
 	"1887": {
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Enabled\\n"
@@ -54,6 +70,10 @@
 	"1950": {
 		"Type": "trice0",
 		"Strg": "dbg: Enable pins OFF (BatVDiv, VacMot, Boost, DispPwr, Backlight, Valve, LedPwrOn)\\n"
+	},
+	"2001": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-LOG: Start SP=%.1f mmHg\\n"
 	},
 	"2036": {
 		"Type": "trice",
@@ -67,6 +87,10 @@
 		"Type": "trice",
 		"Strg": "msg:hello"
 	},
+	"2074": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-EV t=%u %u-\u003e%u vac=%.2f errP=%.1f verMs=%u dP=%.1f rP=%.2f\\n"
+	},
 	"2256": {
 		"Type": "trice8",
 		"Strg": "dbg: BAT-TEST : CHRG_STS=%d DONE_STS=%d\\n"
@@ -75,9 +99,17 @@
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : uvCutoff State : %d\\n"
 	},
+	"2360": {
+		"Type": "trice32",
+		"Strg": "err: PRESS-REG: Canister full detected! Vac=%.2f mmHg Rate=%.2f pct/s\\n"
+	},
 	"2398": {
 		"Type": "trice32",
 		"Strg": "dbg: diag: LV_TICK_TASK stack rem = %d \\n"
+	},
+	"2490": {
+		"Type": "trice0",
+		"Strg": "err: CAN-LOG: OPEN_PIPE sensor read failed\\n"
 	},
 	"2521": {
 		"Type": "trice",
@@ -103,9 +135,17 @@
 		"Type": "trice0",
 		"Strg": "dbg: display draw buffer malloc failed\\n"
 	},
+	"2910": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-VER t=%u verMs=%u vc=%u vac=%.2f errP=%.1f dP=%.1f rP=%.2f\\n"
+	},
 	"2916": {
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 2 State: %d\\n"
+	},
+	"2937": {
+		"Type": "trice0",
+		"Strg": "dbg: CAN-LOG: Starting closed-loop regulation log\\n"
 	},
 	"2983": {
 		"Type": "trice8",
@@ -143,6 +183,14 @@
 		"Type": "trice",
 		"Strg": "msg:hello"
 	},
+	"3236": {
+		"Type": "trice32",
+		"Strg": "dbg: PR-EV: -\u003eVERIFY sp=%.1f startVac=%.2f errP=%.1f startMot=%u\\n"
+	},
+	"3300": {
+		"Type": "trice32",
+		"Strg": "dbg: PR-EV: IDLE-\u003eSTATIC sp=%.1f raw=%.2f eff=%.2f errP=%.1f\\n"
+	},
 	"3327": {
 		"Type": "trice8",
 		"Strg": "dbg: Vacuum Motor Duty Cycle: %d\\n"
@@ -175,6 +223,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: Value Read from Flash : %X\\n"
 	},
+	"3840": {
+		"Type": "trice32",
+		"Strg": "dbg: DECAY t=%u vac=%.2f bat=%.2f\\n"
+	},
 	"3843": {
 		"Type": "trice32",
 		"Strg": "Battery voltage : %.3f V\\n"
@@ -203,6 +255,14 @@
 		"Type": "trice8",
 		"Strg": "dbg: Digital Input 4 State: %d\\n"
 	},
+	"4031": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-LOG: WAIT %u s remaining\\n"
+	},
+	"4056": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-LOG: OPEN_PIPE start SP=%.1f spd=%u dur=%u ms\\n"
+	},
 	"4066": {
 		"Type": "trice32",
 		"Strg": "dbg: Vacuum Motor Pressure = %.2f mmHg\\n"
@@ -223,6 +283,10 @@
 		"Type": "trice32",
 		"Strg": "dbg: CAN-TEST: Overshoot threshold hit (Err=%.2f \u003e= %.2f), starting verify\\n"
 	},
+	"4274": {
+		"Type": "trice32",
+		"Strg": "dbg: PR-EV: STATIC-\u003eIDLE vac=%.2f err=%.1f hold=%u\\n"
+	},
 	"4355": {
 		"Type": "trice32",
 		"Strg": "dbg: APP-MGR : Therapy phase OFF target=%d dur=%d\\n"
@@ -231,6 +295,14 @@
 		"Type": "trice0",
 		"Strg": "dbg: Boost Converter Enabled\\n"
 	},
+	"4477": {
+		"Type": "trice32",
+		"Strg": "dbg: PR t=%u sp=%.1f raw=%.2f eff=%.2f errP=%.1f st=%u h=%u tc=%u vc=%u mot=%u spd=%u vlv=%u\\n"
+	},
+	"4493": {
+		"Type": "trice32",
+		"Strg": "dbg: PR-EV: VERIFY-\u003eIDLE(nocfm) verMs=%u vc=%u vac=%.2f errP=%.1f dP=%.1f rP=%.2f\\n"
+	},
 	"4544": {
 		"Type": "trice",
 		"Strg": "err::%u \\n"
@@ -238,6 +310,10 @@
 	"4566": {
 		"Type": "trice32",
 		"Strg": "dbg: CAN-VERIFY: Partial block cleared at t=%d ms (Vac=%.2f), resuming reg\\n"
+	},
+	"4567": {
+		"Type": "trice32",
+		"Strg": "dbg: OPEN_SUM sp=%.1f avg=%.2f min=%.2f max=%.2f spd=%u bat=%.2f\\n"
 	},
 	"4631": {
 		"Type": "trice",
@@ -266,6 +342,10 @@
 	"4944": {
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Board Power ON\\n"
+	},
+	"5005": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-LOG: Connect pipe to foam now (%u s delay, valve OPEN)\\n"
 	},
 	"5017": {
 		"Type": "trice32",
@@ -315,6 +395,14 @@
 		"Type": "trice",
 		"Strg": "dbg: APP-MGR : Board Power OFF\\n"
 	},
+	"5376": {
+		"Type": "trice32",
+		"Strg": "dbg: PC verMs=%u dP=%.1f rP=%.2f vStart=%.2f sc=%u hitM=%u ceil=%u err=%.1f errP=%.1f\\n"
+	},
+	"5548": {
+		"Type": "trice32",
+		"Strg": "dbg: CAN-LOG: OPEN_DECAY start dur=%u ms\\n"
+	},
 	"5694": {
 		"Type": "trice0",
 		"Strg": "dbg: Vacuum Motor Enabled \\n"
@@ -358,6 +446,10 @@
 	"6352": {
 		"Type": "trice0",
 		"Strg": "dbg: APP-MGR : Therapy RESUME\\n"
+	},
+	"6439": {
+		"Type": "trice32",
+		"Strg": "dbg: PR-EV: VERIFY-\u003eIDLE(abort) verMs=%u vc=%u vac=%.2f errP=%.1f dP=%.1f rP=%.2f\\n"
 	},
 	"6472": {
 		"Type": "trice",

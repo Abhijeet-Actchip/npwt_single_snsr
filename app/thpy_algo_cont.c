@@ -15,7 +15,7 @@
 
 /* Pressure Range */
 #define THPY_PRESSURE_MAX					-300.0f
-#define THPY_PRESSURE_MIN					-25.0f
+#define THPY_PRESSURE_MIN					-40.0f
 
 /* Max Pressure difference b/w reference and vacuum pressure,
  * when no leak or block */
@@ -74,7 +74,8 @@ static void DetectFaults(struct thpy_class_t *this, plantData_t *snsrData)
 	if((currTicks - ptrState->faultDetTicks) >= pdMS_TO_TICKS(1000))
 	{
 		ptrState->faultDetTicks = currTicks;
-		ptrState->leakPercent = ((ptrState->pSetPt - snsrData->vacuumPressure) / ptrState->pSetPt) * 100;
+		float effVacPres = PressRegGetEffectivePressure();
+		ptrState->leakPercent = ((ptrState->pSetPt - effVacPres) / ptrState->pSetPt) * 100;
 
 		/* NOTE: Pipe block detection is disabled in this single-sensor application;
 		 * kept commented for future use.

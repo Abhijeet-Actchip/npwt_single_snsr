@@ -23,6 +23,7 @@
 #include "app_utils/assert/app_assert.h"
 #include "thpy_base.h"
 #include "snsr_mgr.h"
+#include "press_regulator.h"
 
 #define PER_TIMER_INT_MS    100
 
@@ -74,6 +75,9 @@ static void UpdateStatusthpyStatusshot(void)
 
     if(IsThpyInit(&svcState.thpyObj))
     {
+        thpyStatus.vacuumPressure = svcState.thpyObj.IsThpyRunning(&svcState.thpyObj)
+                                    ? PressRegGetEffectivePressure()
+                                    : svcState.snsrData.vacuumPressure;
         thpyStatus.type           = svcState.thpyObj.type;
         thpyStatus.cmd            = svcState.thpyObj.GetThpyCmd(&svcState.thpyObj);
         thpyStatus.targetPressure = svcState.thpyObj.GetPressureSp(&svcState.thpyObj);
